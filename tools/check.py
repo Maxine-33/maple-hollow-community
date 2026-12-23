@@ -14,6 +14,9 @@ ROOT = Path(__file__).absolute().parents[1]
 # Review the license and contents before replacing a bundled asset. The rover
 # is editable source, so changing its shapes does not require a new file hash.
 REVIEWED = {
+    'docs/media/auto-mowing.gif': '2c7ca8dcd2f49116700fc952a67d87133f14a8386798db6b6209927f0a10b4ff',
+    'docs/media/night-snow.gif': '1ad9c121865b7633b13a900a4cdb04e01d35488263f03933504b975e6742f3c7',
+    'docs/media/winter-garage.gif': 'f47baf5c1886f0473b44c02f66c2e008b1ec78740d2ff330e2890d42c7deb3df',
     'src/three.min.js': '9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2',
     'src/fonts/lilita-one-latin-400-normal.woff2': 'd2575d4fa3632580aafcbcdf6978b3b57e144b90cf5bd9c2c98194f28b869704',
     'src/fonts/nunito-latin-wght-normal.woff2': 'ba344451eab25b217a165363b1982048a5e5830a0daf36577973955a04cac793',

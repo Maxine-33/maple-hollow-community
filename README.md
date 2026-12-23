@@ -1,8 +1,16 @@
 # Christmas in Maple Hollow
 
-[简体中文](README.zh-CN.md) · [Contributing](CONTRIBUTING.md) · [Assets](ASSETS.md) · [Security](SECURITY.md)
+[**Play in your browser**](https://maple-hollow-christmas.vercel.app/) · [简体中文](README.zh-CN.md) · [Contributing](CONTRIBUTING.md) · [Assets](ASSETS.md) · [Security](SECURITY.md)
 
-A single-player browser game about a little town getting ready for Christmas. Unbox Pip, a fictional black-and-yellow rover that runs on two tracks. Swap between three front-mounted modules to help the neighbors. Use the **Mower** for summer lawns, the **Leaf Blower** for fallen leaves and the **Snow Blower** for snowy driveways.
+A parcel just arrived at your dock. Unbox Pip, a little tracked rover, and take a drive around Maple Hollow. Map a lawn and watch Pip plan a route, swap tools as the seasons change, or follow the Christmas lights to meet the neighbors.
+
+![Pip in a Santa hat showing the mower, snow blower and leaf blower in the snowy village](docs/media/winter-garage.gif)
+
+| Mowing a mapped lawn | Clearing a driveway at night |
+| :---: | :---: |
+| ![Pip mowing a strip of grass along a planned route](docs/media/auto-mowing.gif) | ![Pip blowing snow beside a house lit up for Christmas](docs/media/night-snow.gif) |
+
+Play solo on a phone or computer. No sign-in required. Have an idea for the village? [Join the project](CONTRIBUTING.md).
 
 ## Build and play offline
 

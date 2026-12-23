@@ -1,8 +1,16 @@
 # Christmas in Maple Hollow
 
-[English](README.md) · [参与共创](CONTRIBUTING.md) · [素材说明](ASSETS.md) · [安全反馈](SECURITY.md)
+[**在线试玩**](https://maple-hollow-christmas.vercel.app/) · [English](README.md) · [参与共创](CONTRIBUTING.md) · [素材说明](ASSETS.md) · [安全反馈](SECURITY.md)
 
-圣诞节快到了，来 Maple Hollow 帮邻居们打理院子吧。这是一款单人网页游戏。你的搭档 Pip 是一台为游戏设计的黑黄配色双履带小车，车头可以换装三种作业模块。夏天装上 **Mower** 修剪草坪，秋天用 **Leaf Blower** 吹走落叶，冬天换上 **Snow Blower** 清理车道积雪。
+充电站旁刚到了一个包裹。开箱见见你的双履带小车 Pip，带它去 Maple Hollow 逛逛。你可以画出草坪边界，让 Pip 自动规划路线，换上吹叶机或吹雪机帮邻居打理院子，也可以循着圣诞彩灯去认识镇上的居民。
+
+![戴着圣诞帽的 Pip 在雪地里依次展示割草、吹雪和吹叶模块](docs/media/winter-garage.gif)
+
+| 沿规划路线自动割草 | 在圣诞灯下清理车道积雪 |
+| :---: | :---: |
+| ![Pip 沿着画好的路线自动修剪草坪](docs/media/auto-mowing.gif) | ![Pip 在挂着圣诞彩灯的房屋旁吹雪](docs/media/night-snow.gif) |
+
+手机和电脑都可以单人游玩，无需登录。想给小镇添点新内容？欢迎[参与共创](CONTRIBUTING.md)。
 
 ## 离线运行
 
