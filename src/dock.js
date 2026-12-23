@@ -76,35 +76,41 @@ const Dock = (() => {
     onward.unshift([exit.x,exit.z,exit.reverse]);
     return onward;
   }
-  // Reverse breadth-first search on a 2-unit grid. Inflating the house,
-  // fence and tree footprints leaves room to pivot with a long mower.
-  function townRoute(s) {
-    const n=471, edge=470, total=n*n;
+  // The home courtyard needs finer cells than the town grid. Otherwise
+  // rounding a no-go circle can seal off a clear lane beside the pad.
+  function townRoute(s,refine=false) {
+    const spots=window.FirstYard?.protectedSpots() || [];
+    const local=spots.length && window.FirstYard?.zone()===homeSnow && Math.hypot(s.x-DOCK.x,s.z-DOCK.z)<32;
+    const n=local?161:refine?941:471, unit=local ? .5 : refine?1:2;
+    const total=n*n, margin=local?2.34:refine?2.72:3.86;
+    const x0=local?DOCK.x-40:-470, z0=local?DOCK.z-40:-470;
     const back=new Int32Array(total), queue=new Int32Array(total);
-    const cell=x=>Math.max(0,Math.min(n-1,Math.round((x+edge)/2)));
-    const cx=i=>2*(i%n)-edge, cz=i=>2*Math.floor(i/n)-edge;
+    const cell=u=>Math.max(0,Math.min(n-1,Math.round(u/unit)));
+    const cx=i=>unit*(i%n)+x0, cz=i=>unit*Math.floor(i/n)+z0;
     function block(x,z,w,d,r=0){
-      for(let row=cell(z-d); row<=cell(z+d);row++){
-        for(let col=cell(x-w);col<=cell(x+w);col++){
+      if(x+w<x0||x-w>cx(n-1)||z+d<z0||z-d>cz(total-1))return;
+      for(let row=cell(z-d-z0); row<=cell(z+d-z0);row++){
+        for(let col=cell(x-w-x0);col<=cell(x+w-x0);col++){
           const id=row*n+col;
           if(Math.abs(cx(id)-x)>w||Math.abs(cz(id)-z)>d)continue;
           if(!r||(cx(id)-x)**2+(cz(id)-z)**2<=r*r)back[id]=-1;
         }
       }
     }
-    for(const o of colliders.rects)block(o.x,o.z,o.hw+3.65,o.hz+3.65);
-    for(const o of colliders.circles)block(o.x,o.z,o.r+3.86,o.r+3.86,o.r+3.86);
-    // A saved flower bed remains off limits even with the cutter off.
-    for(const [x,z] of window.FirstYard?.protectedSpots() || []){
-      const r=2.8+3.86;
+    const boxMargin=local||refine?margin:3.65;
+    for(const o of colliders.rects)block(o.x,o.z,o.hw+boxMargin,o.hz+boxMargin);
+    for(const o of colliders.circles)block(o.x,o.z,o.r+margin,o.r+margin,o.r+margin);
+    // A protected spot is still off limits with the attachment off.
+    for(const [x,z] of spots){
+      const r=2.8+margin;
       block(x,z,r,r,r);
     }
     for(const o of dynCols){
-      const p=o.get(), r=o.r+3.86;
+      const p=o.get(), r=o.r+margin;
       if(p)block(p[0],p[1],r,r,r);
     }
-    const goal=cell(DOCK.z)*n+cell(DOCK.x-6);
-    const start=cell(s.z)*n+cell(s.x);
+    const goal=cell(DOCK.z-z0)*n+cell(DOCK.x-6-x0);
+    const start=cell(s.z-z0)*n+cell(s.x-x0);
     let from=0, end=0, best=goal, nearest=Infinity;
     back[goal]=goal+1;
     queue[end++]=goal;
@@ -112,10 +118,10 @@ const Dock = (() => {
       const at=queue[from++];
       const d=(cx(at)-s.x)**2+(cz(at)-s.z)**2;
       if(d<nearest){best=at;nearest=d;}
-      if(at===start || (back[start]===-1 && nearest<10))break;
+      if(at===start || (back[start]===-1 && nearest<(local ? .64 : 10)))break;
       for(const step of [-1,1,n,-n,n+1,n-1,1-n,-1-n]){
         const next=at+step;
-        if(next<0 || next>=total || back[next]!==0 || Math.abs(cx(next)-cx(at))>2)continue;
+        if(next<0 || next>=total || back[next]!==0 || Math.abs(cx(next)-cx(at))>unit)continue;
         if(Math.abs(step)!==1 && Math.abs(step)!==n){
           const side=cx(next)>cx(at)?1:-1;
           if(back[at+side]===-1 || back[next-side]===-1)continue;
@@ -124,12 +130,15 @@ const Dock = (() => {
         queue[end++]=next;
       }
     }
-    if(nearest>64)return [];
+    // At a narrow gate the coarse cells can all touch the clearance
+    // margin of a passing neighbor. Retry once with metre cells. Actual
+    // turns and travel still pass through Drive's swept collision checks.
+    if(nearest>(local?1:64))return local||refine ? [] : townRoute(s,true);
     const route=[];
     let prevStep=null;
     while(best!==goal){
       const next=back[best]-1,step=next-best;
-      if((prevStep===null && nearest>2.25) || (prevStep!==null && prevStep!==step))route.push([cx(best),cz(best)]);
+      if((prevStep===null && nearest>(local ? .04 : 2.25)) || (prevStep!==null && prevStep!==step))route.push([cx(best),cz(best)]);
       prevStep=step;
       best=next;
     }
@@ -137,6 +146,16 @@ const Dock = (() => {
     return route;
   }
 
+  // The same swept-clear lane works in reverse when a snow job starts
+  // at home. Leave the pad straight before turning toward a custom map.
+  function approach([x,z]) {
+    const exit=DOCK.x-6;
+    if(!window.FirstYard?.protectedSpots().length){
+      return Math.abs(z-DOCK.z)<.6 ? [] : [[exit,DOCK.z]];
+    }
+    const path=townRoute({x,z});
+    return path.length ? path.reverse() : null;
+  }
   function centered(s) {
     return Math.hypot(s.x-DOCK.x,s.z-DOCK.z)<.115 &&
       Math.abs(wrapA(s.heading-Math.PI))<.067 && Math.abs(s.speed)<.1;
@@ -269,5 +288,5 @@ const Dock = (() => {
     lamp.emissiveIntensity=bat.charging?1.7+Math.sin(perfNow*.005):1.2;
     return state==='charging'||state==='docked';
   }
-  return {install, seat, request, afterWork, yieldToTraffic, status:()=>state, cancel, command, tick, latch};
+  return {install, seat, approach, request, afterWork, yieldToTraffic, status:()=>state, cancel, command, tick, latch};
 })();

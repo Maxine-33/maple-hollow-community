@@ -91,15 +91,15 @@ class BlowerSurface {
     if (z.done) this.trail = null;
   }
 
-  sweep(x,z,h) {
+  sweep(x,z,h,eligible) {
     // The blower pushes a front of leaves ahead of the nozzle. The scoop picks up
     // snow at the front edge of the bucket, not at the robot's centre.
     const offset = this.snow ? .37 : 1.24;
     return this.trace(x-this.zone.minX+Math.cos(h)*offset,
-                      z-this.zone.minZ-Math.sin(h)*offset,true);
+                      z-this.zone.minZ-Math.sin(h)*offset,true,undefined,eligible);
   }
 
-  trace(u,v,live,legacyRadius) {
+  trace(u,v,live,legacyRadius,eligible) {
     if (!this.cover) return 0;
     const {cols,rows,scale:s,stride,data,zone} = this;
     const r = legacyRadius || this.radius;
@@ -124,6 +124,9 @@ class BlowerSurface {
       const t = len ? clamp(-(x*dx+y*dz)/(len*len),0,1) : 0;
       const d = Math.sqrt((x+dx*t)**2 + (y+dz*t)**2);
       if (d >= r) continue;
+      // The bucket can sweep past the boundary while pivoting. Clip both
+      // the cleared channel and the tread impressions to the player's map.
+      if (eligible && !eligible(zone.minX+(i+.5)/s,zone.minZ+(j+.5)/s)) continue;
       const k = (j*cols+i)*stride;
       const level = Math.round(255*(1-d/r));
       // The driveway is clipped once by its base texture. Leaves are
@@ -184,12 +187,15 @@ class BlowerSurface {
 
   installSnow(gl2) {
     const {zone} = this;
-    const g = drivewayMesh(zone);
+    const g = zone.courtyard
+      ? new THREE.PlaneGeometry(zone.w,zone.d,zone.w*4,zone.d*4).rotateX(-Math.PI/2).translate(0,.09,0)
+      : drivewayMesh(zone);
     zone.mesh.geometry.dispose();
     zone.mesh.geometry = g;
     const mat = zone.mat;
     mat.alphaTest = .01;
-    mat.customProgramCacheKey = () => 'driveway-snow';
+    if(zone.courtyard)mat.transparent=true;
+    mat.customProgramCacheKey = () => 'snow-'+zone.w+'x'+zone.d;
     mat.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, {
         driveMap:{value:this.tex}, snowDepth:this.enabled, headlamps:this.lights,
@@ -227,6 +233,13 @@ class BlowerSurface {
           scraped *= 1. - .55*lug;
           scraped += vec3(.13,.15,.16) * (1.-smoothstep(.26,.46,channel));
           vec3 winterRoad = mix(powder,scraped,cleared);
+          ${zone.courtyard ? `
+          // Feather the perimeter into the village snow, keeping the
+          // scraped channel and the two ridges fully visible.
+          vec2 rim = min(lawnUV,1.-lawnUV)*vec2(${zone.w.toFixed(1)},${zone.d.toFixed(1)});
+          float softEdge = smoothstep(.02,1.35,min(rim.x,rim.y)+drift*3.);
+          diffuseColor.a *= max(softEdge,max(cleared,bank));
+          ` : ''}
           vec2 delta = metres - headlamps.xy;
           float along = dot(delta,headlamps.zw);
           float across = abs(dot(delta,vec2(-headlamps.w,headlamps.z)));

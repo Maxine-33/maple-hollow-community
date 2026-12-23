@@ -21,7 +21,7 @@ def play(browser, mobile):
 
     def corner(x, z):
         r = loc('#lawnCanvas').bounding_box()
-        point = (r['x'] + (x-16)*r['width']/88, r['y'] + (z-12)*r['height']/48)
+        point = (r['x'] + (x-172)*r['width']/22, r['y'] + (z+27)*r['height']/12)
         page.touchscreen.tap(*point) if mobile else page.mouse.click(*point)
 
     def start(selector='#startBtn'):
@@ -34,10 +34,10 @@ def play(browser, mobile):
         for selector in ('#parcelLater', '#shortcut', '#stories', '#storyAtlas', '#deliveryScene', '#dlg', '#modeSel'):
             expect(loc(selector)).to_be_hidden()
         assert ev("!save.story && !save.delivery")
-        assert ev("!robot.visible && !earthMode && !mission && robotState.module==='mower'")
+        assert ev("!robot.visible && !earthMode && !mission && robotState.module==='snow' && seasonName==='winter' && weatherState.mode==='snow'")
 
     def open_parcel():
-        # Grass in a corner of the projected button is outside the 3D mesh.
+        # Snow in a corner of the projected button is outside the 3D mesh.
         r = loc('#parcelOpen').bounding_box()
         point = (r['x'] + 3, r['y'] + 3)
         page.touchscreen.tap(*point) if mobile else page.mouse.click(*point)
@@ -76,7 +76,7 @@ def play(browser, mobile):
     waiting()
     open_parcel()
     expect(loc('#deliveryScene')).to_be_visible()
-    expect(loc('#deliveryGo')).to_have_text('Attach mower')
+    expect(loc('#deliveryGo')).to_have_text('Attach snow blower')
     if mobile:
         press('#deliveryGo')
     else:
@@ -92,18 +92,23 @@ def play(browser, mobile):
     expect(loc('#lawnEditor')).to_be_visible()
     assert ev("robot.visible && save.delivery==='ready'")
     assert ev("$('lawnEditor').scrollWidth <= $('lawnEditor').clientWidth")
-    for co in [(18, 15), (45, 15), (45, 34), (18, 34)]:
+    expect(loc('#lawnTitle')).to_have_text('Map the courtyard')
+    expect(loc('#lawnRun')).to_have_text('Start clearing')
+    for co in [(172.5,-26.5), (193,-26.5), (193,-15.5), (172.5,-15.5)]:
         corner(*co)
     expect(loc('#lawnRun')).to_be_enabled()
     press('#lawnExclude')
-    corner(29, 25)
+    corner(191, -23)
+    expect(loc('#lawnCount')).to_have_text('0')
+    expect(loc('#lawnHint')).to_contain_text('dock')
+    corner(179, -21)
     expect(loc('#lawnCount')).to_have_text('1')
     press('#lawnUndo')
     expect(loc('#lawnCount')).to_have_text('0')
-    corner(29, 25)
+    corner(179, -21)
     press('#lawnTurn')
     press('#lawnSave')
-    saved = ev('save.lawnMap')
+    saved = ev('save.snowMap')
     assert len(saved['outline']) == 4 and len(saved['holes']) == 1 and saved['vertical']
     page.reload()
     start()
@@ -114,14 +119,15 @@ def play(browser, mobile):
     press('#deliveryBtn')
     ev('__step(300,50)')
     press('#deliveryFocus')
-    expect(loc('#deliveryGo')).to_have_text('Attach mower')
+    expect(loc('#deliveryGo')).to_have_text('Attach snow blower')
     page.keyboard.press('Escape')
     assert ev("save.delivery==='ready' && !uiLock")
     open_map()
-    assert ev('save.lawnMap') == saved
+    assert ev('save.snowMap') == saved
     press('#lawnRun')
-    ev('__step(2100,50)')
-    assert ev('FirstYard.active() && zoneMow.cuts.depth.some(Boolean)')
+    assert ev("Math.hypot(robotState.x-DOCK.x,robotState.z-DOCK.z)<.12 && !homeSnow.done")
+    ev('__step(4200,50)')
+    assert ev('FirstYard.active() && homeSnow.surface.data.some(Boolean) && !zoneMow.cuts.depth.some(Boolean)')
     press('#guidePause')
     point = ev('[robotState.x,robotState.z]')
     ev('__step(1600,50)')
@@ -133,6 +139,33 @@ def play(browser, mobile):
     ev('__step(100,50)')
     page.keyboard.up('a')
     assert ev('!FirstYard.active() && !zoneMow.done && save.stats.missions===0')
+    # A saved snow boundary drives both channels of the fine surface.
+    # The bucket and the two tracks must all respect the no-go island.
+    ev("startFree('christmas'); __step(1200,50)")
+    press('#autoBtn')
+    assert ev("""()=>{
+      const surface=homeSnow.surface,s=robotState, m=save.snowMap;
+      const [hx,hz]=m.holes[0];
+      let nearest=Infinity;
+      for(let i=0;i<1600 && FirstYard.active();i++){
+        frame(.05,perfNow+50,false);
+        nearest=Math.min(nearest,rigClearance(hx,hz));
+      }
+      if(nearest<2.8||!batReturn||!homeSnow.done||zoneSnow.done||zoneMow.done)return false;
+      const trail=surface.data.slice();
+      for(let k=0;k<trail.length;k+=2)if(trail[k]||trail[k+1]){
+        const x=homeSnow.minX+(k/2%surface.cols+.5)/surface.scale;
+        const z=homeSnow.minZ+(Math.floor(k/2/surface.cols)+.5)/surface.scale;
+        if(!LawnPlanner.inside([x,z],m.outline)||Math.hypot(x-hx,z-hz)<2.8)return false;
+      }
+      for(let i=0;i<1000 && Dock.status()!=='docked';i++){
+        frame(.05,perfNow+50,false);
+        nearest=Math.min(nearest,rigClearance(hx,hz));
+      }
+      return nearest>=2.8 && bat.v===100 && Dock.status()==='docked' &&
+        trail.every((v,i)=>v===surface.data[i]) && !save.stats.missions;
+    }""")
+    ev('__step(150,50)')
     open_map()
     press('#lawnSample')
     press('#lawnRun')
@@ -141,6 +174,8 @@ def play(browser, mobile):
     assert ev("!FirstYard.active() && $('toast').textContent.includes('Route complete') && !zoneMow.done")
     ev("startFree('mow');__step(1100,50)")
     press('#mapShortcut')
+    expect(loc('#lawnRun')).to_be_disabled()
+    press('#lawnSample')
     press('#lawnRun')
     ev('__step(1100,50)')
     # Work zones use a separate coarse grid for rewards. Neither layer

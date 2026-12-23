@@ -145,7 +145,8 @@
     const tag = 'Neighbor Showcase · Mission ' + (s.done + 1) + '/' + MISSIONS.length;
     if (!mission) {
       phase = 'roam';
-      setMissionCard(tag, 'Go meet ' + NPCS[next.npc].name, 'Follow the <b>!</b> marker and press <b>E</b> to talk.', false);
+      if (s.done===0 && season==='winter')showChristmasCard();
+      else setMissionCard(tag, 'Go meet ' + NPCS[next.npc].name, 'Follow the <b>!</b> marker and press <b>E</b> to talk.', false);
     } else {
       const equip = robotState.module !== next.module;
       phase = equip ? 'equip' : 'work';

@@ -1,4 +1,4 @@
-// Coordinates in metres in the same XZ frame as Henderson Estate.
+// Coordinates in metres in the same XZ frame as the world.
 // The route is a sequence of real drive segments. No jumps across exclusions.
 const LawnPlanner = (() => {
   'use strict';
@@ -42,9 +42,9 @@ const LawnPlanner = (() => {
     }
     return true;
   }
-  function plan(poly,blocks,vertical=false,section=0){
+  function plan(poly,blocks,vertical=false,section=0,fromEast=false){
     const fail=error=>({error,route:[],metres:0,area:0});
-    if(poly.length<3)return fail('Tap at least three corners to enclose a lawn.');
+    if(poly.length<3)return fail('Tap at least three corners to enclose an area.');
     if(!simple(poly))return fail('The boundary crosses itself. Undo the last point.');
     const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]);
     const x0=Math.min(...xs),z0=Math.min(...zs);
@@ -62,7 +62,7 @@ const LawnPlanner = (() => {
       const line=[];
       for(let i=0;i<cols;i++){
         const id=j*cols+i;
-        const p=[x0+w/2+((vertical?j:i)-(nx-1)/2)*pitch,z0+h/2+((vertical?i:j)-(nz-1)/2)*pitch];
+        const p=[x0+w/2+((vertical?j:i)-(nx-1)/2)*pitch*(fromEast?-1:1),z0+h/2+((vertical?i:j)-(nz-1)/2)*pitch];
         if(!allowed(p,poly,solid,buffer))continue;
         grid[id]=p;
 
@@ -101,7 +101,7 @@ const LawnPlanner = (() => {
       part.lanes.push(lane);
     }
     const sections=parts.filter(p=>p.count>1).sort((a,b)=>b.count-a.count);
-    if(!sections.length)return fail('Draw a larger lawn so the mower has room to turn.');
+    if(!sections.length)return fail('Draw a larger area so Pip has room to turn.');
     if(!Number.isInteger(section)||section<0||section>=sections.length)section=0;
     const selected=sections[section].lanes;
     const endpoints=new Map();
@@ -129,7 +129,7 @@ const LawnPlanner = (() => {
         if(endpoints.has(k)){goal=k;break;}
         for(const next of links[k])if(parent[next]===-1){parent[next]=k;queue[b++]=next;}
       }
-      if(goal===-1)return fail('The lawn is split. Widen the gap or map one side at a time.');
+      if(goal===-1)return fail('The route is split. Widen the gap or map one side at a time.');
       const link=[];
       for(let k=parent[goal];k!==start;k=parent[k])link.push(k);
       path.push(...link.reverse());

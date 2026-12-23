@@ -18,6 +18,31 @@ window.Village = (() => {
   const shade=new THREE.MeshBasicMaterial({color:0x152926,transparent:true,opacity:.61,depthWrite:false,map:softDiscTex()});
   const leafMat=stdMat(0xffffff);
   reg(leafMat,'color','color',{summer:ccol(0xffffff),autumn:ccol(0xffac69),winter:ccol(0xcbe8e9),sunrise:ccol(0xd5e6f8)});
+  // Local heights keep the snow line fixed on each instanced tree as
+  // the camera moves. One seasonal control also frosts the low hedges.
+  const frost={value:0};
+  reg(frost,'value','num',{summer:0,autumn:0,winter:1,sunrise:.85});
+  function snowcap(material,level){
+    material.customProgramCacheKey=()=>'snowcap-'+level;
+    material.onBeforeCompile=shader=>{
+      shader.uniforms.frost=frost;
+      shader.vertexShader='varying vec3 crown;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        crown=position;
+      `);
+      shader.fragmentShader='varying vec3 crown; uniform float frost;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+        #include <color_fragment>
+        float y=crown.y+0.03*sin(crown.x*17.0+crown.z*8.0)+0.02*cos(crown.z*25.0);
+        float drift=smoothstep(${level},${level}+.055,y);
+        vec3 evergreen=diffuseColor.rgb*vec3(.50,.76,.85)+vec3(.008,.022,.044);
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(evergreen,vec3(.83,.91,.99),drift),frost);
+      `);
+    };
+    return material;
+  }
+  snowcap(leafMat,.105);
+  const firMat=snowcap(stdMat(0xffffff),-.34);
+  const bedMat=snowcap(stdMat(0xffffff),-.095);
   const garland=stdMat(0xffffff,{emissive:ccol(0xffad3e),emissiveIntensity:.15});
   const glass=stdMat(0xacecee,{transparent:true,opacity:.36,side:THREE.DoubleSide,depthWrite:false});
   const glowing=stdMat(0xffffff);
@@ -55,8 +80,8 @@ window.Village = (() => {
     const c=pick(flowers);
     for(let k=0;k<count;k++){
       const a=rnd(0,TAU), t=rnd(0,r), bx=x+t*Math.sin(a), bz=z+t*Math.cos(a),s=rnd(.23,.52);
-      piece('leaf',pick(greens),bx,y+s*.35,bz,s,s,s);
-      piece('leaf',k%4?c:white,bx+.03,y+s*.88,bz,.18,.15,.19);
+      piece('leaf',pick(greens),bx,y+s*.35,bz,s,s,s,0,0,0,bedMat);
+      piece('leaf',k%4?c:white,bx+.03,y+s*.88,bz,.18,.15,.19,0,0,0,bedMat);
     }
   }
   function homestead({x,z,w,d,hh,rot=0,wall,roof,porch}) {
@@ -195,7 +220,7 @@ window.Village = (() => {
     piece('taper',timber,x,y+h*.21,z,h*.065,h*.45,h*.065);
     for(let i=0;i<4;i++){
       const w=h*(.51-.084*i);
-      piece('cone',[0x225952,0x23705c,0x328665,0x55a267][i],x,y+h*(.36+i*.154),z,w,h*.43,w,0,rnd(0,6));
+      piece('cone',[0x225952,0x23705c,0x328665,0x55a267][i],x,y+h*(.36+i*.154),z,w,h*.43,w,0,rnd(0,6),0,firMat);
     }
     if(solid){shadow(x,z,h*.78);addCircleCol(x,z,h*.04);}
   }

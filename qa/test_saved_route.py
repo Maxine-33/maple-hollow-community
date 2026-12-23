@@ -1,4 +1,4 @@
-"""First Delivery's custom lawn must drive Auto route even after a reload."""
+"""The summer mowing map must drive Auto route even after a reload."""
 from pathlib import Path
 import sys
 
@@ -75,6 +75,14 @@ def check(browser, game, mobile):
         press('#deliveryGo')
     expect(loc('#lawnEditor')).to_be_visible()
 
+    press('#lawnSample')
+    press('#lawnSave')
+    snow = ev('save.snowMap')
+    assert snow and not ev('save.lawnMap')
+    ev("startFree('roam');__step(1500,50)")
+    press('#mapShortcut')
+    expect(loc('#lawnTitle')).to_have_text('Map your lawn')
+
     # An empty patch east of the house, deliberately far from the default
     # starting point and sample route. Save only, without running the preview.
     for point in [(76, 37), (98, 37), (98, 56), (76, 56)]:
@@ -91,7 +99,9 @@ def check(browser, game, mobile):
     press('#startBtn')
     ev('__step(1500,50)')
     assert ev('save.lawnMap') == saved
+    assert ev('save.snowMap') == snow
     if mobile:
+        ev("startFree('roam');__step(1500,50)")
         # The same shortcut must work during Robert's story job.
         press('#shortcut')
         ev("""()=>{__step(900,50);
@@ -160,6 +170,13 @@ def check(browser, game, mobile):
         press('#autoBtn')
         assert ev("!autoMode && !FirstYard.active() && !batReturn && Dock.status()==='idle'")
         assert ev('save.lawnMap') == saved
+    press('#modeBtn')
+    press('#modeGrid [data-mode="christmas"]')
+    ev('__step(1500,50)')
+    assert ev('save.lawnMap') == saved and ev('save.snowMap') == snow
+    press('#autoBtn')
+    ev('__step(3100,50)')
+    assert ev("FirstYard.active() && homeSnow.done>0 && robotState.module==='snow'")
     assert not errors, errors
     print(size['width'], 'Saved route respected, snow and leaves unaffected', result)
     page.close()

@@ -48,3 +48,14 @@ test('Rejects unclosed, too narrow and self-intersecting outlines',()=>{
   for(const points of [[],poly.slice(0,2),[[22,10],[25,10],[25,40],[22,40]],[poly[0],poly[2],poly[1],poly[3]]])
     assert.ok(planner.plan(points,[]).error);
 });
+
+test('Snow rows begin on the dock side and avoid the protected patch',()=>{
+  const snow=[[173,-26.5],[193,-26.5],[193,-16],[173,-16]];
+  for(const vertical of [true,false]){
+    const free=planner.plan(snow,[],vertical,0,true);
+    check(free,snow,[]);
+    assert.ok(free.route[0][0]>189);
+    const spots=[{x:179,z:-21,r:2.8}];
+    check(planner.plan(snow,spots,vertical,0,true),snow,spots);
+  }
+});

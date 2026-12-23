@@ -13,9 +13,7 @@ background:var(--warm);border:2.5px solid var(--pine);border-radius:16px;padding
 .yard .round{width:46px;height:46px;border-radius:50%;padding:0}
 .yard .gold{background:linear-gradient(#ffda42,#ffbd20);box-shadow:0 4px 0 var(--pine),inset 0 4px #ffeb87,inset 0 -5px #eb901d}
 #intro{--menu:min(34vw,54vh,510px);--left:7.5vw}
-#introTop{position:absolute;top:clamp(15px,3.8vh,36px);left:3.5vw;right:3.5vw;display:flex;justify-content:space-between;align-items:center}
-#place{display:flex;align-items:center;gap:.4em;font-size:clamp(16px,1.42vw,24px);font-weight:1000;color:#153b3c;letter-spacing:-.035em}
-#place svg{color:#165657;fill:#ffcf34}
+#introTop{position:absolute;top:clamp(15px,3.8vh,36px);right:3.5vw}
 #toggles,.btns{display:flex;align-items:center;gap:12px}
 #startMenu{position:absolute;width:var(--menu);left:var(--left);top:49%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:stretch}
 #wordmark{position:relative;transform:rotate(-5deg);margin:0 0 calc(var(--menu)*.105);font:400 calc(var(--menu)*.342)/.84 Lilita,Impact,sans-serif;letter-spacing:-.045em;text-align:center;color:#ffcb20;filter:drop-shadow(0 .045em 0 #123a30) drop-shadow(0 .045em .03em #09231847)}
@@ -44,8 +42,9 @@ body:has(#intro:not(.hidden)) :is(#joy,#actBtn){display:none!important}
 .modal p{font-weight:750;font-size:17px;line-height:1.42;margin:10px auto}
 #intro{position:fixed;inset:0;z-index:31;touch-action:none;overflow:hidden;--menu:min(34vw,52vh,490px)}
 #introTop{z-index:4}
-#place{background:#fffdf1ed;border-radius:24px;padding:.34em .8em;font-size:clamp(14px,1.25vw,19px);box-shadow:0 2px 0 #173d4c40}
-#place svg{fill:none;color:#23728c}
+#intro{background:radial-gradient(ellipse at 60% 53%,transparent 45%,#071f5420)}
+#intro .garland{position:absolute;top:0;left:0;width:min(53vw,91vh);height:auto;stroke:none;pointer-events:none}
+#wordmark .snowcap{width:88%;height:auto;left:4.5%;top:-.118em;stroke:var(--pine);stroke-width:4.8;fill:#effdff}
 #wordmark{margin-bottom:calc(var(--menu)*.046)}
 #wordmark svg{width:.56em;height:.55em;right:-.07em;top:-.33em}
 #edition{white-space:nowrap;align-self:center;display:flex;align-items:center;gap:.55em;background:#b32738;color:#fff6db;letter-spacing:.095em;font:1000 calc(var(--menu)*.038)/1 Nunito,sans-serif;
@@ -62,7 +61,7 @@ padding:.57em 1.1em;border:2px solid #fff6db;border-radius:24px;transform:rotate
 #aboutGame h2{font:400 29px/1.1 Lilita,sans-serif}
 #aboutGame p{margin-top:12px;line-height:1.4;font-weight:720}
 #aboutGame button{width:100%;margin-top:22px}
-@media(max-width:355px){#place svg{display:none}#introTop #aboutOpen{font-size:11px;padding:4px 7px}}
+@media(max-width:355px){#introTop #aboutOpen{font-size:11px;padding:4px 7px}}
 #modeSel>div{max-height:92dvh;overflow:auto}
 #topRight>div[style*="flex"]{flex-wrap:wrap;justify-content:flex-end}
 #intro [hidden]{display:none!important}
@@ -70,7 +69,7 @@ padding:.57em 1.1em;border:2px solid #fff6db;border-radius:24px;transform:rotate
  #intro{--menu:min(73vw,30svh,388px)}
  #introTop{top:2.1svh}
  #toggles{gap:6px}
- #place,#aboutOpen{font-size:12px;padding:6px 10px}
+ #aboutOpen{font-size:12px;padding:6px 10px}
  #aboutOpen{height:36px}
  #toggles .round,#loadout .round{width:36px;height:36px;font-size:14px}
  #startMenu{left:50%;top:12.5%;height:83.5%;transform:translateX(-50%);justify-content:flex-end}
@@ -80,13 +79,13 @@ padding:.57em 1.1em;border:2px solid #fff6db;border-radius:24px;transform:rotate
  #loadout{left:50%;bottom:calc(7svh + var(--menu)*.29);gap:8px;z-index:2}
  #moduleLabel{font-size:17px;padding:7px 13px}
  #moduleLabel small{display:none}
- #startBtn{gap:.33em;padding:.5em .15em}
+ #startBtn{gap:.33em;padding:.5em .15em;min-width:min(88vw,205px);align-self:center;width:100%}
  #startBtn small{font-size:clamp(10px,calc(var(--menu)*.042),14px)}
  #dots{margin-top:5px}
  .yard.modal{padding:18px}
 }
 @media(max-height:540px) and (orientation:landscape){
- #introTop{top:9px} #place{font-size:12px}
+ #introTop{top:9px}
  #loadout{bottom:4%;gap:6px}
  #moduleLabel{font-size:14px;padding:6px 9px}
  #moduleLabel small{display:none}
@@ -112,8 +111,30 @@ padding:.57em 1.1em;border:2px solid #fff6db;border-radius:24px;transform:rotate
   <button class="gold" id="aboutClose" autofocus>Back to menu</button>
 </dialog>
 <div class="yard" id="intro">
+  <svg class="garland" viewBox="0 0 600 86" aria-hidden="true">
+    <defs>
+      <g id="miniBulb">
+        <path d="M0 0v9" stroke="#122c40" stroke-width="5"/>
+        <ellipse cy="12" rx="12" ry="14" fill="currentColor" opacity=".17"/>
+        <ellipse cy="12" rx="5.4" ry="7.8" fill="currentColor"/>
+        <ellipse cx="-1" cy="11" rx="1.8" ry="4" fill="#fff8df"/>
+      </g>
+    </defs>
+    <path d="M-10 19Q127 101 288 -7Q424 92 596 -17" stroke="#112839" stroke-width="4" fill="none"/>
+    <use href="#miniBulb" transform="translate(20 35)rotate(24)" color="#ffbd37"/>
+    <use href="#miniBulb" transform="translate(71 50)rotate(13)" color="#ff4c54"/>
+    <use href="#miniBulb" transform="translate(123 54)rotate(-5)" color="#ffdb57"/>
+    <use href="#miniBulb" transform="translate(177 46)rotate(-17)" color="#61f4d0"/>
+    <use href="#miniBulb" transform="translate(227 27)rotate(-18)" color="#ffcf53"/>
+    <use href="#miniBulb" transform="translate(269 5)rotate(-28)" color="#ff5155"/>
+    <use href="#miniBulb" transform="translate(319 13)rotate(25)" color="#ffcb43"/>
+    <use href="#miniBulb" transform="translate(370 33)rotate(11)" color="#6fe6cd"/>
+    <use href="#miniBulb" transform="translate(424 40)rotate(-6)" color="#ffd854"/>
+    <use href="#miniBulb" transform="translate(473 35)rotate(-12)" color="#ff5058"/>
+    <use href="#miniBulb" transform="translate(527 19)rotate(-23)" color="#ffcb49"/>
+    <use href="#miniBulb" transform="translate(570 -2)rotate(-29)" color="#50f0cf"/>
+  </svg>
   <div id="introTop">
-    <div id="place"><svg viewBox="0 0 24 24"><use href="#snowIcon"/></svg>Maple Hollow</div>
     <div id="toggles">
       <button id="aboutOpen" aria-haspopup="dialog" aria-controls="aboutGame">About this game</button>
       <button class="round" id="soundHome" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><use href="#speakerIcon"/></svg></button>
@@ -121,7 +142,9 @@ padding:.57em 1.1em;border:2px solid #fff6db;border-radius:24px;transform:rotate
   </div>
   <div id="dragRobot" title="Drag to turn Pip"></div>
   <main id="startMenu">
-    <h1 id="wordmark" aria-label="Maple Hollow"><span class="titleBrand">MAPLE</span><span>HOLLOW</span><svg viewBox="0 0 68 68" aria-hidden="true"><path fill="#3e9f58" d="M22 45Q21 28 6 26Q17 19 11 4Q28 13 37 7Q31 19 42 27L32 44Z"/><path fill="#268455" d="M25 45Q40 45 44 31Q51 41 64 33Q55 47 65 57Q48 53 42 63L31 54Z"/><g fill="#e43638"><circle cx="14" cy="43" r="10"/><circle cx="29" cy="41" r="10"/><circle cx="23" cy="55" r="10"/></g></svg></h1>
+    <h1 id="wordmark" aria-label="Maple Hollow"><span class="titleBrand">MAPLE</span><span>HOLLOW</span>
+      <svg class="snowcap" viewBox="0 0 370 40" aria-hidden="true"><path d="M5 30Q3 14 20 14Q34 4 46 11Q60 4 76 12Q100 10 110 14Q121 4 135 10Q173 6 196 12Q207 4 221 11Q237 6 249 11Q262 1 283 9Q293 4 305 8Q332 3 343 13Q355 12 357 23Q349 32 339 24L278 24Q267 25 260 24Q247 34 233 24H111Q100 30 89 24H56Q48 36 38 24H23Q9 35 5 30Z"/></svg>
+      <svg viewBox="0 0 68 68" aria-hidden="true"><path fill="#3e9f58" d="M22 45Q21 28 6 26Q17 19 11 4Q28 13 37 7Q31 19 42 27L32 44Z"/><path fill="#268455" d="M25 45Q40 45 44 31Q51 41 64 33Q55 47 65 57Q48 53 42 63L31 54Z"/><g fill="#e43638"><circle cx="14" cy="43" r="10"/><circle cx="29" cy="41" r="10"/><circle cx="23" cy="55" r="10"/></g></svg></h1>
     <div id="edition"><svg viewBox="0 0 24 24"><use href="#snowIcon"/></svg>CHRISTMAS EDITION<svg viewBox="0 0 24 24"><use href="#snowIcon"/></svg></div>
     <button id="startBtn" class="gold"><svg viewBox="0 0 24 24"><path d="M5 3v18L21 12z"/></svg><div><span>First Delivery</span><small>Unbox &amp; plan your first route</small></div></button>
   </main>

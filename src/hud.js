@@ -45,7 +45,8 @@ function confirmGameAction(title, message, action) {
 
 function storyShortcut(){
   if(phase==='intro'||window.FirstYard?.active()||uiLock||freeMode||earthMode||flight||nw.phase!=='off'||batReturn||bat.charging)return '';
-  if(phase==='roam' && currentAvailNpc() && $('mcPhase').textContent.startsWith('Neighbor Showcase'))return 'Visit neighbor';
+  if(phase==='roam' && seasonName==='winter' && !mission && WinterStory.stage()<3 && missionIdx<0)return 'Winter Lights';
+  if(phase==='roam' && currentAvailNpc())return 'Visit neighbor';
   if(phase==='equip' && mission)return 'Dock & fit '+MODULE_INFO[mission.module].label;
   if(phase==='work' && mission && !mission.zone.contains(robotState.x,robotState.z) && !autoMode)return 'Go to work area';
   return '';
@@ -56,7 +57,9 @@ function updateShortcut(){
   $('shortcut').textContent=text;$('shortcut').classList.toggle('hidden',!text);
 }
 $('shortcut').onclick=()=>{
-  if(!storyShortcut())return;
+  const action=storyShortcut();
+  if(!action)return;
+  if(action==='Winter Lights'){Town.openWinter();return;}
   if(phase==='roam'){
     const m=MISSIONS[missionIdx+1], n=NPCS[m.npc];
     const [x,z]=Math.abs(n.pos[0])<470?[n.pos[0],n.pos[2]]:LIFE.spawn[m.npc];

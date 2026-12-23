@@ -116,19 +116,19 @@ body.survey #guidePanel{display:none}
 }
 </style>
 <dialog id="parcelOffer" aria-labelledby="parcelTitle">
-  <header><small>Maple Hollow · Day one</small><h2 id="parcelTitle">Special delivery!</h2></header>
+  <header><small>Maple Hollow · Christmas</small><h2 id="parcelTitle">A gift for you!</h2></header>
   <button type="button" id="parcelOpen" aria-label="Open the parcel" autofocus>
     <span id="parcelHint" aria-hidden="true"><b class="click">Click</b><b class="tap">Tap</b> the box to open</span>
   </button>
 </dialog>
 <button id="mapShortcut" class="hidden" aria-controls="lawnEditor" aria-haspopup="dialog">Plan mowing route</button>
-<section id="guidePanel" class="yard hidden" aria-label="Mowing route">
+<section id="guidePanel" class="yard hidden" aria-label="Automatic route">
   <strong id="guideTitle">Pip · Auto mow</strong>
   <span id="guideProgress"></span>
   <button id="guidePause" class="gold">Pause</button> <button id="guideStop">Stop</button>
 </section>
 <dialog id="deliveryScene" class="yard" aria-labelledby="deliveryTitle">
-  <header><span>Maple Hollow · Day one</span><button id="skipDelivery">Skip story</button></header>
+  <header><span>Maple Hollow · Christmas</span><button id="skipDelivery">Skip story</button></header>
   <div id="deliveryFocus"></div>
   <section id="deliveryText">
     <div id="deliverySteps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -151,7 +151,7 @@ body.survey #guidePanel{display:none}
   <div id="lawnPlan"><canvas id="lawnCanvas" width="1584" height="864" aria-label="Draw on Robert’s lawn"></canvas></div>
   <p id="lawnHint" aria-live="polite"></p>
   <footer>
-    <div id="lawnStats"><span>Lawn<b id="lawnArea">—</b></span><span>Route<b id="lawnLength">—</b></span><span>No-go<b id="lawnCount">0</b></span></div>
+    <div id="lawnStats"><span><span id="lawnMetric">Lawn</span><b id="lawnArea">—</b></span><span>Route<b id="lawnLength">—</b></span><span>No-go<b id="lawnCount">0</b></span></div>
     <div><button id="lawnSave">Save map</button><button id="lawnRun" class="gold">Start mowing</button></div>
   </footer>
 </dialog>

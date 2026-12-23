@@ -2,7 +2,7 @@
 
 [**Play in your browser**](https://maple-hollow-christmas.vercel.app/) · [简体中文](README.zh-CN.md) · [Contributing](CONTRIBUTING.md) · [Assets](ASSETS.md) · [Security](SECURITY.md)
 
-A parcel just arrived at your dock. Unbox Pip, a little tracked rover, and take a drive around Maple Hollow. Map a lawn and watch Pip plan a route, swap tools as the seasons change, or follow the Christmas lights to meet the neighbors.
+It snowed overnight in Maple Hollow. Open the gift at the dock, fit a snow blower to Pip and draw a path across the courtyard. Once Pip is home, find Nell under the Christmas lights to help her guide the last ferry home.
 
 ![Pip in a Santa hat showing the mower, snow blower and leaf blower in the snowy village](docs/media/winter-garage.gif)
 
@@ -27,10 +27,10 @@ Play without an account. Progress stays in this browser when local storage is av
 
 ## Take Pip for a spin
 
-1. Choose **First Delivery** and tap the parcel. Select **Attach mower**, **Pair with dock** and **Draw first map**.
-2. Tap at least three corners to outline a lawn, or choose **Try sample**. Mark flower beds with **No-go zone**. Check the blue route and use **Rotate rows** to change direction.
-3. Choose **Start mowing** to save and run the route, or **Save map** to keep it for later.
-4. On your next visit, choose **Resume World**. In **Summer Mowing**, use **Auto route · My map** to run your saved route or **Edit map** to adjust the boundary. Snow and leaf jobs have separate routes.
+1. Choose **First Delivery** and tap the gift. Select **Attach snow blower**, **Pair with dock** and **Draw first map**.
+2. Tap three or more corners to outline the snow, or choose **Try sample**. Use **No-go zone** to protect a spot. Keep the striped dock approach clear. **Rotate rows** changes the direction of the passes.
+3. Select **Start clearing** to save and run the blue route, or **Save map** for later. Select **Winter Lights** to help Nell at the porch.
+4. Returning players can choose **Modes → Christmas at Home**. Use **Auto route · My map** to repeat the route in fresh snow, or **Edit map** to adjust it. **Summer Mowing** keeps a separate lawn map. Margaret’s winter driveway and Dave’s leaf job have their own routes.
 
 Pip returns to the dock to charge after completing an automatic job. Take over during a route or on the way home with the on-screen joystick or arrow keys. Drag to look around. Use **Tools → Follow camera** or press **C** to follow Pip again.
 

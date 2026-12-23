@@ -101,6 +101,10 @@ button:focus-visible{outline:3px solid var(--acc-hi);outline-offset:3px}
 @media (pointer:coarse){#joy{display:block}#hintBar{display:none}}
 
 .modeCard{background:rgba(255,255,255,.04);border:1px solid var(--line-dim);border-radius:12px;padding:14px;cursor:pointer;text-align:left;color:var(--ink);transition:border-color .15s,transform .15s}
+.modeCard[data-mode=christmas]{grid-column:1/-1;background:#174539;border-color:#ffd055;color:#fff9e9}
+.modeCard[data-mode=christmas] .mi{float:left;margin:7px 14px 5px 2px}
+.modeCard[data-mode=christmas] b{color:#ffda55;margin-top:0;font-size:20px}
+.modeCard[data-mode=christmas] span{color:#f1f9ed}
 .modeCard:hover{border-color:var(--acc);transform:translateY(-2px)}
 .modeCard .mi{font-size:26px}
 .modeCard b{display:block;margin-top:8px;font-family:var(--disp);font-size:16px;letter-spacing:.02em}
@@ -203,7 +207,7 @@ button:focus-visible{outline:3px solid var(--acc-hi);outline-offset:3px}
     </div>
     <div style="display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line-dim)">
       <div style="flex:1"><b id="mapArea" style="white-space:nowrap;font-family:var(--mono);font-size:14px;color:var(--ink)">0 m²</b><div style="font-size:10px;color:var(--ink-dim)">Map area</div></div>
-      <div style="flex:1"><b id="mapMowed" style="font-family:var(--mono);font-size:16px;color:var(--ink)">0 m²</b><div style="font-size:10px;color:var(--ink-dim)">Mowed</div></div>
+      <div style="flex:1"><b id="mapMowed" style="font-family:var(--mono);font-size:16px;color:var(--ink)">0 m²</b><div style="font-size:10px;color:var(--ink-dim)" id="mapWorkLabel">Mowed</div></div>
       <div style="flex:1"><b id="mapPct" style="font-family:var(--mono);font-size:16px;color:var(--acc-hi)">0%</b><div style="font-size:10px;color:var(--ink-dim)">Progress</div></div>
     </div>
     <button id="surveyPlan" class="kbd" style="display:block;width:100%;margin-top:12px">Map lawn</button>

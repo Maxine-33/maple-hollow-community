@@ -45,7 +45,9 @@ const save = (() => {
   }
   // FirstYard validates the geometry. A present but damaged map must still
   // open the editor instead of enabling whole-estate mowing.
-  if (Object.hasOwn(s, 'lawnMap')) progress.lawnMap = record(s.lawnMap) ? s.lawnMap : null;
+  for (const key of ['lawnMap','snowMap']) {
+    if (Object.hasOwn(s,key)) progress[key] = record(s[key]) ? s[key] : null;
+  }
   const story = s.story;
   if (record(story) && story.v === 1 && Number.isSafeInteger(story.done) && story.done >= 0 &&
       (story.active === null || typeof story.active === 'string')) {
@@ -196,11 +198,14 @@ function setWeather(mode) {
   weatherState.mode = mode;
   const { pos, col, count, mat } = weather;
   if (mode === 'none') { for (let i = 0; i < count; i++) pos[i * 3 + 1] = -999; weather.geo.attributes.position.needsUpdate = true; return; }
-  mat.size = mode === 'snow' ? .29 : .32;
+  mat.size = mode === 'snow' ? .18 : .32;
   const leafCols = [[0.82, 0.45, 0.16], [0.75, 0.3, 0.13], [0.86, 0.62, 0.19]];
   for (let i = 0; i < count; i++) {
-    pos[i * 3] = camTarget.x + rand(-160, 160); pos[i * 3 + 1] = rand(2, 70); pos[i * 3 + 2] = camTarget.z + rand(-160, 160);
-    if (mode === 'snow') { col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 1; weatherState.vel[i] = [rand(-2.5, 2.5), rand(-9, -5), rand(-2.5, 2.5)]; }
+    const near = mode==='snow' && i<640, span = near ? 22 : 160;
+    pos[i * 3] = camTarget.x + rand(-span,span);
+    pos[i * 3 + 1] = rand(.2,near ? 21 : 70);
+    pos[i * 3 + 2] = camTarget.z + rand(-span,span);
+    if (mode === 'snow') { col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 1; weatherState.vel[i] = [rand(-.45,.8), rand(-3.9,-1.9), rand(-.7,.5)]; }
     else {
       const c = leafCols[(Math.random() * 3) | 0];
       col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
@@ -219,7 +224,14 @@ function tickWeather(dt) {
     pos[i * 3] += (v[0] + Math.sin(t * 1.4 + i) * 1.2) * dt;
     pos[i * 3 + 1] += v[1] * dt;
     pos[i * 3 + 2] += (v[2] + Math.cos(t * 1.2 + i * 0.7) * 1.2) * dt;
-    if (pos[i * 3 + 1] < 0) {
+    // Wrap local flakes around the camera target, including after fast travel.
+    if (weatherState.mode==='snow' && i<640) {
+      for (let axis=0;axis<=2;axis+=2) {
+        const k=i*3+axis, center=axis ? camTarget.z : camTarget.x;
+        if (Math.abs(pos[k]-center)>22) pos[k]=pos[k]-44*Math.round((pos[k]-center)/44);
+      }
+      if (pos[i*3+1]<0) pos[i*3+1]+=21;
+    } else if (pos[i * 3 + 1] < 0) {
       const range = weatherState.mode === 'snow' ? 105 : 160;
       pos[i * 3] = camTarget.x + rand(-range, range);
       pos[i * 3 + 1] = rand(40, 65);
@@ -647,7 +659,7 @@ function chooseSurveyView(flat) {
   else { cam.tPitch = pitch; cam.tDist = dist; }
 }
 function canStartSurveyAuto() {
-  const practice = window.FirstYard?.canPractice() && Object.hasOwn(save,'lawnMap');
+  const practice = window.FirstYard?.canPractice() && FirstYard.hasMap();
   return (practice || (mission && phase==='work' && autoUnlocked)) && !autoMode &&
     !window.FirstYard?.active() && !batReturn && !bat.charging;
 }
@@ -955,11 +967,21 @@ function refreshMarkers() {
   const avail = currentAvailNpc();
   if (avail && (phase === 'roam')) NPCS[avail].marker.visible = true;
 }
+function showChristmasCard() {
+  const stage=WinterStory.stage();
+  if(stage===3)return setMissionCard('Christmas in Maple Hollow','The lanterns are lit',
+    'Follow the lights to Lantern Pier, or choose a seasonal job in <b>Modes</b>.',false);
+  if(homeSnow.completed || stage>0)return setMissionCard('Christmas in Maple Hollow',stage?'Winter Lights':'A clear path for Nell',
+    WinterStory.entry().summary,false);
+  setMissionCard('Christmas in Maple Hollow', 'The first snow',
+    'Clear the courtyard with <b>Pip</b>, then help Nell light the way to Lantern Pier.', false);
+}
 function beginGame() {
   phase = 'roam';
   refreshMarkers();
-  setMissionCard('Neighbor Showcase · Mission 1/3', 'Saturday kickoff', 'Meet Robert next door or choose <b>Winter Lights</b> in Stories to help Nell light the town.', false);
-  toast('Welcome to Maple Hollow  ·  Open Stories to meet the locals');
+  if (seasonName === 'winter') showChristmasCard();
+  else setMissionCard('Neighbor Showcase · Mission 1/3', 'Saturday kickoff', 'Meet Robert next door or open <b>Stories</b> to visit the town.', false);
+  if (seasonName!=='winter')toast('Welcome to Maple Hollow  ·  Open Stories to meet the locals');
 }
 function acceptMission(m) {
   window.FirstYard?.stop();
@@ -973,6 +995,7 @@ function acceptMission(m) {
   $('wxVal').textContent = m.wx;
   // season shift
   if (m.season !== seasonName) {
+    if (SNOWY[seasonName] && !SNOWY[m.season]) springLawns();
     setSeason(m.season, 3.0);
     if (m.season === 'autumn') { setWeather('leaf'); scatterLeaves(); }
     if (m.season === 'winter') { setWeather('snow'); snowOverZone(); snowLawns(); }
@@ -1477,11 +1500,12 @@ function tickRobot(dt) {
       workFilter.frequency.value = WORK_FREQ[s.module] || 800;
     }
   }
-  window.FirstYard?.cut(s, waitingFor);
+  window.FirstYard?.cut(s, waitingFor, dt, inTransit);
   // work painting
-  if (zoneSnow.surface.cover) {
-    const aim = zoneSnow.surface.lights.value;
-    if (s.module === 'snow') aim.set(s.x-zoneSnow.minX,s.z-zoneSnow.minZ,Math.cos(s.heading),-Math.sin(s.heading));
+  for (const zone of [zoneSnow, homeSnow]) {
+    if (!zone.surface.cover) continue;
+    const aim = zone.surface.lights.value;
+    if (s.module === 'snow') aim.set(s.x-zone.minX,s.z-zone.minZ,Math.cos(s.heading),-Math.sin(s.heading));
     else aim.set(0,0,0,0);
   }
   if (inTransit && mission) {
@@ -1780,6 +1804,7 @@ const PRIYA_TALK = [
 /* ---------- v2.3 free scenario select · Free Play ---------- */
 let freeMode = false;
 const FREE_DEFS = [
+  { id: 'christmas', icon: '🎄', name: 'Christmas at Home', desc: 'Snow blower · map the courtyard and visit Nell' },
   { id: 'mow',   icon: '☀️', name: 'Summer Mowing', desc: "Henderson’s soccer field · mow the hillside" },
   { id: 'leaf',  icon: '🍂', name: 'Fall Leaf-Blowing', desc: "Dave’s maple grove · uncover the bike trail" },
   { id: 'snow',  icon: '❄️', name: 'Winter Snow', desc: "Margaret’s driveway · clear a path under the stars" },
@@ -1815,7 +1840,7 @@ function startFree(id) {
   // Flush the story path before clearing the shared work zones. Never
   // schedule a repaint that could cover a player's first few metres.
   BlowerMotion.clear();
-  if (id === 'roam' || seasonName === 'winter' || seasonName === 'sunrise') springLawns();
+  if (id === 'roam' || id === 'christmas' || seasonName === 'winter' || seasonName === 'sunrise') springLawns();
   else zoneLeaf.surface.reset();
   if (freeMode && mission) { outlines[mission.outline].visible = false; mission = null; }
   freeMode = autoMode = autoUnlocked = false;
@@ -1824,7 +1849,16 @@ function startFree(id) {
   $('autoBtn').textContent = 'Auto route';
   $('autoBtn').classList.add('hidden');
   $('wxChip').classList.add('hidden');
+  snowDeadline.active = false; $('dlChip').classList.add('hidden');
+  if (id === 'christmas') {
+    startChristmas();
+    teleportTo([DOCK.x,DOCK.z,Math.PI]);
+    Object.assign(flight.to,{yaw:.59,pitch:.27,dist:11.2});
+    showChristmasCard();
+    return;
+  }
   if (id === 'roam') {
+    setModule('mower');
     phase = 'roam'; // fix: when switching from free work (freeMode) to roam, abandonStoryMission returns early without resetting phase, causing environment events to be suppressed by phase!==roam
     setSeason('summer', 2); setWeather('none');
     teleportTo(FREE_START.roam);
@@ -1841,7 +1875,6 @@ function startFree(id) {
   if (m.season === 'autumn') { setWeather('leaf'); scatterLeaves(); }
   else if (m.season === 'winter') { setWeather('snow'); snowOverZone(); snowLawns(); }
   else setWeather('none');
-  snowDeadline.active = false; $('dlChip').classList.add('hidden');
   setModule(m.module);
   autoUnlocked = true; autoMode = false; lastMilestone = 0; $('autoBtn').classList.remove('hidden');
   outlines[m.outline].visible = true;
@@ -2181,6 +2214,19 @@ $('tsBtn').addEventListener('click', () => {
   $('tsBtn').textContent = TIME_SCALE === 8 ? '⏱ 8×' : '🐢 1×';
   toast(TIME_SCALE === 8 ? 'Game speed · 8×' : 'Game speed · 1×');
 });
+function startChristmas(){
+  if(!SNOWY[seasonName])Neighbors.visitChristmas();
+  setModule('snow');
+  // Land in the finished winter scene, even on a reduced-motion flight.
+  setSeason('winter',.01);
+  tickSeason(.02);
+  snowLawns();
+  snowOverZone();
+  homeSnow.reset();
+  homeSnow.completed=false;
+  homeSnow.surface.reset(true);
+  setWeather('snow');
+}
 function launchGame() {
   if (!Yard.leave()) return;
   $('verTag').textContent = ROBOT_NAME + ' · ' + GAME_VERSION;
@@ -2195,6 +2241,7 @@ function launchGame() {
   // parcel (including closing this tab) must not create a Resume World save.
   const firstDelivery = FirstYard.prepare();
   const saved = Checkpoint.arrival();
+  if (!saved || save.story?.season==='winter') startChristmas();
   const {x,z,heading} = saved || robotState;
   const target = new THREE.Vector3(x, LanternPier.surface(x,z)+.85, z);
   function enterWorld() {
@@ -2203,7 +2250,7 @@ function launchGame() {
     beginGame();
     if (!firstDelivery) speak('Ready to work');
   }
-  flyTo({ target, yaw:saved ? Math.PI-heading : .59, pitch:firstDelivery ? .32 : .27,
+  flyTo({ target, yaw:saved ? Math.PI-heading : camera.aspect<.8 ? .92 : .59, pitch:firstDelivery ? .32 : .27,
     dist:firstDelivery ? FirstYard.parcelDistance() : 11.2 }, 3.2, () => {
     if (firstDelivery) FirstYard.invite(enterWorld);
     else if(!FirstYard.resume(enterWorld))enterWorld();
@@ -2220,7 +2267,8 @@ $('mapStart').addEventListener('click', () => {
 });
 setInterval(() => {
   if (!earthMode) return;
-  const z = mission ? mission.zone : zoneMow;
+  const z = mission ? mission.zone : FirstYard.zone();
+  $('mapWorkLabel').textContent = z===zoneMow ? 'Mowed' : 'Cleared';
   const total = Math.round(z.total * 4), done = Math.round(z.done * 4);
   $('mapArea').textContent = total.toLocaleString('en-US') + ' m²';
   $('mapMowed').textContent = done.toLocaleString('en-US') + ' m²';

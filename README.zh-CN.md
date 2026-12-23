@@ -2,7 +2,7 @@
 
 [**在线试玩**](https://maple-hollow-christmas.vercel.app/) · [English](README.md) · [参与共创](CONTRIBUTING.md) · [素材说明](ASSETS.md) · [安全反馈](SECURITY.md)
 
-充电站旁刚到了一个包裹。开箱见见你的双履带小车 Pip，带它去 Maple Hollow 逛逛。你可以画出草坪边界，让 Pip 自动规划路线，换上吹叶机或吹雪机帮邻居打理院子，也可以循着圣诞彩灯去认识镇上的居民。
+Maple Hollow 下了一夜的雪。拆开充电桩旁的圣诞礼物，给双履带小车 Pip 装上吹雪模块，画出一条穿过庭院的路线。等 Pip 回桩后，去门廊找 Nell，一起为末班渡轮点亮圣诞灯。
 
 ![戴着圣诞帽的 Pip 在雪地里依次展示割草、吹雪和吹叶模块](docs/media/winter-garage.gif)
 
@@ -27,10 +27,10 @@ python3 tools/check.py
 
 ## 带 Pip 跑一趟
 
-1. 选 **First Delivery**，点一下包裹。依次选 **Attach mower** 安装割草模块、**Pair with dock** 配对充电桩、**Draw first map** 开始画地图。
-2. 在地图上点出至少三个拐角圈出草坪，或选 **Try sample** 试用示例。用 **No-go zone** 标记花坛等禁入区，查看蓝色路线。点 **Rotate rows** 可切换作业方向。
-3. 点 **Start mowing** 保存地图并开工。想稍后再玩，可以先点 **Save map**。
-4. 下次选 **Resume World** 继续游戏。在 **Summer Mowing** 中点 **Auto route · My map**，Pip 就会按保存的地图割草。点 **Edit map** 可以修改边界。吹雪和吹叶各有独立的任务路线。
+1. 选 **First Delivery**，点开礼物。依次选 **Attach snow blower** 安装吹雪模块、**Pair with dock** 配对充电桩、**Draw first map** 开始画地图。
+2. 在地图上点出至少三个拐角圈出雪地，或选 **Try sample** 试用示例。用 **No-go zone** 标记禁入区，给条纹标出的回桩通道留出空间。点 **Rotate rows** 可切换作业方向。
+3. 点 **Start clearing** 保存地图并沿蓝线吹雪。想稍后再玩，可以先点 **Save map**。回桩后，点 **Winter Lights** 去门廊找 Nell。
+4. 已有存档的玩家可从 **Modes → Christmas at Home** 回到圣诞庭院。点 **Auto route · My map** 在新雪上重跑路线，点 **Edit map** 修改边界。**Summer Mowing** 单独保存割草地图。Margaret 的夜间清雪和 Dave 的吹叶任务各有独立路线。
 
 自动作业完成后，Pip 会回桩充电。自动作业和回桩途中都可以用屏幕摇杆或方向键手动接管。拖动画面可环顾四周，打开 **Tools → Follow camera** 或按 **C** 可恢复跟随视角。
 

@@ -19,6 +19,7 @@ def check(browser, mobile):
     ev = page.evaluate
     ev("""()=>{
         save.delivery='ready'; $('startBtn').click(); __step(1000,50);
+        startFree('roam'); __step(1000,50);
         $('shortcut').click(); __step(900,50);
         for(let i=0;i<8&&dlgQueue;i++){__step(2000,50);advanceDialogue()}
         __step(1900,50);

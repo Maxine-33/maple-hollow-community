@@ -102,18 +102,27 @@ def play(browser, path, mobile):
         expect(loc('#aboutGame')).to_contain_text('Your progress is saved in this browser')
         hit('aboutClose')
         expect(loc('#aboutGame')).to_be_hidden()
+        expect(loc('#moduleLabel span')).to_have_text('Snow Blower')
         hit('startBtn');step(1500)
+        assert ev("robotState.module==='snow' && seasonName==='winter' && homeSnow.mesh.visible")
         expect(loc('#parcelOffer')).to_be_visible()
         hit('parcelOpen')
-        for label in ['Attach mower','Pair with dock','Draw first map']:
+        for label in ['Attach snow blower','Pair with dock','Draw first map']:
             expect(loc('#deliveryGo')).to_have_text(label)
             hit('deliveryGo')
         expect(loc('#lawnEditor')).to_be_visible()
         hit('lawnSample')
         expect(loc('#lawnRun')).to_be_enabled()
-        hit('lawnRun');step(1850)
+        hit('lawnRun')
+        assert ev('Dock.status()!=="returning" && !homeSnow.done && robotState.x===DOCK.x')
+        step(650)
+        assert ev('robotState.x<DOCK.x && !homeSnow.done && FirstYard.active()')
+        step(2500)
         expect(loc('#guidePanel')).to_be_visible()
-        assert ev("window.FirstYard?.active()")
+        assert ev('''FirstYard.active() && robotState.module==='snow' && moduleMeshes.snow.visible &&
+            robot.getObjectByName('Christmas hat').visible && homeSnow.done>0 && !zoneSnow.done &&
+            !zoneMow.cuts.depth.some(Boolean) && !save.stats.missions &&
+            world.getObjectByName('Snow discharge')?.geometry.drawRange.count>0''')
         hit('guidePause')
         expect(loc('#guidePause')).to_have_text('Resume')
         step(1200)
@@ -142,7 +151,12 @@ def play(browser, path, mobile):
         keys=inspect()
         assert len(keys)==1, keys
         saved=ev("k=>JSON.parse(localStorage.getItem(k))",keys[0])
-        assert saved['delivery']=='ready' and len(saved['lawnMap']['outline'])>=3, list(saved)
+        assert saved['delivery']=='ready' and len(saved['snowMap']['outline'])>=3, list(saved)
+        assert 'lawnMap' not in saved
+        expect(loc('#shortcut')).to_have_text('Winter Lights')
+        hit('shortcut')
+        expect(loc('#storyChoices [data-story="winter"]')).to_have_attribute('aria-pressed','true')
+        hit('atlasClose')
         hit('stories')
         expect(loc('#storyAtlas')).to_be_visible()
         expect(loc('#storyAtlas')).to_contain_text('Winter Lights')
@@ -160,7 +174,7 @@ def play(browser, path, mobile):
         hit('driveTools'); hit('mapYardBtn')
         expect(loc('#lawnEditor')).to_be_visible()
         expect(loc('#lawnRun')).to_be_enabled()
-        assert ev("k=>JSON.parse(localStorage.getItem(k)).lawnMap",keys[0])==saved['lawnMap']
+        assert ev("k=>JSON.parse(localStorage.getItem(k)).snowMap",keys[0])==saved['snowMap']
         hit('lawnClose')
         assert inspect()==keys
         print('PASS',size,'First Delivery -> automated route, pause/resume, dock and charge, stories, save/reload; no stats UI/counter, CSP hits or outbound traffic.',result,keys,flush=True)

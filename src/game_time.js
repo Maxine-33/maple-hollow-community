@@ -268,7 +268,9 @@
       if (el) el.style.opacity = '';
       ovOpacity = 0;
     }
-    const mi = missionish();
+    // Home routes use the local time of day. Only Margaret's story drive
+    // gets the authored winter-night lighting.
+    const mi = missionish() && !(curSeason()==='winter' && !mission && !pendingFinish);
     if (mi && seasonTweenOn()) return;                // story season transition in progress: let the authored tween own the screen
 
     const sn = curSeason();
@@ -496,7 +498,9 @@
       const w = snowCtl.windows[i];
       if (T.min >= w.s && T.min < w.e) { snowCtl.falling = true; break; }
     }
-    tryWeather(snowCtl.falling ? 'snow' : 'none');   // particles follow the snowfall windows (free-roam only)
+    // The Christmas morning flurry is cosmetic and never fills a new track.
+    const flurry = !mission && (T.min>=480 && T.min<720 || Math.hypot(robotState.x-DOCK.x,robotState.z-DOCK.z)<55);
+    tryWeather(snowCtl.falling || flurry ? 'snow' : 'none');   // particles follow the snowfall windows (free-roam only)
     if (missionish() || dtMin <= 0) return;          // authored mission pacing takes priority, don't stack
     if (!snowCtl.falling) return;
     const dtH = dtMin / 60;
@@ -541,7 +545,10 @@
   function tickTime(dt) {
     if (!(dt > 0)) dt = 0;
     if (!chipEl) buildChip();
-    if (gamePhase() === 'intro') { refreshChip(false, false); return; }  // intro screen: clock on standby
+    if (gamePhase() === 'intro') {
+      if (curSeason()==='winter') driveLight(REDUCED ? 1 : dt);
+      refreshChip(false, false); return;
+    }  // intro screen: clock on standby
 
     T.min += dt * T.ws;                       // 1 real second = 1 game minute × worldScale
     while (T.min >= DAY_MIN) { T.min -= DAY_MIN; T.day++; }

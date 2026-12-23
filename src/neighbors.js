@@ -5,7 +5,9 @@ window.Neighbors = (() => {
   const residents = {
     june: {name:'June', role:'Flower grower', home:'Honey Garden', storyId:'garden',
       cfg:{shirt:0xea7960, pants:0x477f79, hair:0x572e20, skin:0xb8714e, scale:1.04},
-      walk:[[187,-19],[185,-16],[181,-18],[184,-23]]},
+      walk:[[187,-19],[185,-16],[181,-18],[184,-23]],
+      // In winter June checks the porch path beside the snow clearing area.
+      winterWalk:[[169,-21],[169,-17],[166,-17],[167,-22]]},
     eli: {name:'Eli', role:'Beekeeper', home:'Honey Garden', storyId:'garden',
       cfg:{shirt:0xffc447, pants:0x66513e, hair:0x513f37, skin:0xe2a271, scale:1.09},
       walk:[[218,-41],[221,-43],[226,-42],[222,-38]]},
@@ -136,7 +138,8 @@ window.Neighbors = (() => {
       r.index=hour<6 || hour>=21 ? 0 : (r.index+(hour>=15 ? 3 : 1))%4;
       r.pause=(r.index === (hour<12 ? 0 : 2) ? 12 : 4)+r.seed*.34;
     }
-    const [x,z]=r.walk[r.index],dx=x-p.x,dz=z-p.z;
+    const path=r.winterWalk&&SNOWY[seasonName]?r.winterWalk:r.walk;
+    const [x,z]=path[r.index],dx=x-p.x,dz=z-p.z;
     const len=Math.hypot(dx,dz),moving=!near && len>.025;
     let face=actor.rotation.y;
     if (moving) {
@@ -704,6 +707,10 @@ window.Neighbors = (() => {
     if (flotilla.visible && !REDUCED) flotilla.position.y=-.48+.04*Math.sin(t*1.22);
   }
   return {
+    visitChristmas(){
+      const june=residents.june, [x,z]=june.winterWalk[0];
+      june.index=0;june.mesh.position.set(x,.085,z);
+    },
     entries:()=>ids.map(entry),people,focus:id=>residents[id]?.mesh || null,tick,
     prompt() {
       const hit=nearby();

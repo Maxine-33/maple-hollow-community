@@ -1,7 +1,7 @@
 // The preview uses the real rig. Launching restores its world transform.
 window.Yard = (() => {
   const scene = makeYardScene();
-  const modules = ['mower','blower','snow'];
+  const modules = ['snow','mower','blower'];
   const get = selector => document.querySelector(selector);
   $('aboutOpen').onclick=()=>$('aboutGame').showModal();
   $('aboutClose').onclick=()=>$('aboutGame').close();

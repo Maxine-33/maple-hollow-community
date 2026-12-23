@@ -28,6 +28,7 @@ def check(browser, game, mobile):
     ev("save.delivery='ready'")
     press('#startBtn')
     ev('__step(1500,50)')
+    ev("startFree('roam');__step(1200,50)")
     assert ev("FirstYard.canPractice() && !FirstYard.startSaved()")
     expect(loc('#autoBtn')).to_be_hidden()
     press('#mapShortcut')

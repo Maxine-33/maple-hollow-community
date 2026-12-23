@@ -988,7 +988,7 @@ class WorkZone {
   stamp(x, z, heading, radius, drawFn, eligible) {
     // Guided mowing already paints the clipped deck in FirstYard.cut, including pivots.
     if (drawFn === mowStamp && !eligible) this.paintCut(x, z, heading);
-    else if (this.surface) this.load = this.surface.sweep(x,z,heading);
+    else if (this.surface) this.load = this.surface.sweep(x,z,heading,eligible);
     let fresh = 0;
     const gr = Math.ceil(radius / this.cell);
     const cgx = Math.floor((x - this.minX) / this.cell), cgz = Math.floor((z - this.minZ) / this.cell);
@@ -1174,6 +1174,21 @@ const zoneSnow = new WorkZone({
     ctx.fill();
   }
 });
+// Flat apron just west of the home charger. It has its own snow layer so
+// practice cannot affect Margaret's driveway, mission credit or deadlines.
+const homeSnow = new WorkZone({
+  blower:'snow', courtyard:true, minX:172, maxX:194, minZ:-27, maxZ:-15, res:256,
+  drawBase(ctx,w,h) { ctx.fillStyle='#718496'; ctx.fillRect(0,0,w,h); }
+});
+homeSnow.mesh.name='Christmas courtyard';
+homeSnow.mesh.visible=false;
+seasonToggles.push((t,name,prev)=>{
+  const visible=SNOWY[t<.5?prev:name];
+  if(visible===homeSnow.mesh.visible)return;
+  homeSnow.mesh.visible=visible;
+  homeSnow.surface.reset(visible);
+});
+
 /* paint snow over the lawns when winter arrives */
 function snowLawns() {
   zoneLeaf.surface.reset();

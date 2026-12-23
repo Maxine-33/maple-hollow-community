@@ -197,6 +197,190 @@ window.HolidayLife = (() => {
     transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
   shimmerMat.color=festivalLight.color;
 
+  // These displays use a baked palette and shared cutouts for their halos.
+  // A tree with dozens of ornaments needs just two opaque draws and a glow.
+  const displays=[];
+  const painted=stdMat(0xffffff,{vertexColors:true,roughness:.82});
+  const luminous=new THREE.MeshBasicMaterial({vertexColors:true});
+  const shadowMat=new THREE.MeshBasicMaterial({map:softDiscTex(),color:0x152639,
+    transparent:true,opacity:.43,depthWrite:false});
+  const orb=new THREE.SphereGeometry(.5,16,10);
+  const band=new THREE.CylinderGeometry(.5,.5,1,16);
+  const snowWhite=0xf4faff, scarf=0xd92339;
+
+  function display(name,x,z,yaw,radius=0){
+    const root=new THREE.Group(), parts=[[],[]], glints=[], tones=[];
+    root.name=name;
+    root.position.set(x,groundH(x,z),z);
+    root.rotation.y=yaw;
+    function put(shape,color,u,y,v,w,h=w,d=w,roll=0,tilt=0,lit=false){
+      const geo=shape.clone();
+      if(!geo.index)geo.setIndex(Array.from({length:geo.attributes.position.count},(_,i)=>i));
+      dummy.position.set(u,y,v);
+      dummy.scale.set(w,h,d);
+      dummy.rotation.set(tilt,0,roll);
+      dummy.updateMatrix();
+      geo.applyMatrix4(dummy.matrix);
+      parts[lit?1:0].push({geo,color:ccol(color)});
+    }
+    function bead(c,u,y,v,s){
+      put(ball,c,u,y,v,s,s,s,0,0,true);
+      glints.push(u,y,v);
+      tones.push(...ccol(c).toArray());
+    }
+    function finish(){
+      for(let i=0;i<parts.length;i++){
+        if(!parts[i].length)continue;
+        const geo=mergeGeoms(parts[i].map(p=>p.geo));
+        const rgb=new Float32Array(geo.attributes.position.count*3);
+        let n=0;
+        for(const p of parts[i]){
+          for(let j=0;j<p.geo.attributes.position.count;j++,n+=3)p.color.toArray(rgb,n);
+        }
+        geo.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+        root.add(new THREE.Mesh(geo,i?luminous:painted));
+      }
+      if(glints.length){
+        const geo=new THREE.BufferGeometry();
+        geo.setAttribute('position',new THREE.Float32BufferAttribute(glints,3));
+        geo.setAttribute('color',new THREE.Float32BufferAttribute(tones,3));
+        root.add(new THREE.Points(geo,glowMat));
+      }
+      if(radius){
+        addCircleCol(x,z,radius);
+        const shade=new THREE.Mesh(new THREE.PlaneGeometry(radius*3.8,radius*3.8),shadowMat);
+        shade.rotation.x=-Math.PI/2;shade.position.y=.026;
+        root.add(shade);
+      }
+      displays.push({root,x,z,radius});
+      world.add(root);
+    }
+    return {put,bead,finish};
+  }
+
+  // Scalloped branch tips and a soft drift of snow on each skirt.
+  function skirt(rows){
+    const geo=new THREE.LatheGeometry(rows.map(([x,y])=>new THREE.Vector2(x,y)),36);
+    const pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i),z=pos.getZ(i),a=Math.atan2(x,z);
+      const wave=.5+.5*Math.cos(9*a);
+      pos.setY(i,pos.getY(i)-.105*wave*Math.hypot(x,z));
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function deliveryTree(){
+    // Keep the entire base clear of both the home work area and dock approach.
+    const {put,bead,finish}=display('Christmas fir',DOCK.x-1.8,DOCK.z-6.2,.72,1.32);
+    const tips=skirt([[0,.08],[.96,.01],[1,.045],[.68,.34],[.32,.79],[.1,1],[0,1]]);
+    const icing=skirt([[0,.36],[.66,.32],[.73,.37],[.56,.53],[.12,1.02],[0,1.02]]);
+    put(band,0x774733,0,.38,0,.33,.76,.33);
+    for(let i=0;i<4;i++){
+      const y=.54+i*.635,r=1.26-.212*i,h=1.22-i*.049;
+      put(tips,[fir,0x086343,0x087852,0x11885e][i],0,y,0,r,h,r);
+      put(icing,snowWhite,0,y,0,r,h,r);
+      const strand=[];
+      for(let j=0;j<36;j++){
+        const a=TAU*j/36+i*.35, lift=.18+.073*Math.cos(5*a);
+        const ring=r*(1.018-lift*.76);
+        const u=ring*Math.sin(a),v=ring*Math.cos(a);
+        const dy=y+lift-.05*(1+Math.cos(9*a))*ring;
+        strand.push(new THREE.Vector3(u,dy,v));
+        if(j%3===0)bead(colors[(j/3+i)%colors.length],u,dy,v,.115);
+        if(j%6===2){
+          const tint=[red,gold,0x31c6ce,red,0xff723c,gold][(Math.floor(j/6)+i)%6];
+          const px=1.13*u,pz=1.13*v;
+          put(band,gold,px,dy-.037,pz,.066,.103,.066);
+          put(orb,tint,px,dy-.145,pz,.205);
+          put(ball,cream,px-.029,dy-.104,pz+.081,.04,.04,.04,0,0,true);
+        }
+      }
+      const cable=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(strand,true),54,.016,4,true);
+      put(cable,gold,0,0,0,1);
+    }
+    const peak=3.74;
+    put(band,gold,0,peak-.34,0,.061,.32,.061);
+    put(stars,0xf5a911,0,peak,-.06,.89,.89,1.4,0,0,true);
+    put(stars,0xffea65,0,peak,.055,.745,.745,.55,0,0,true);
+    bead(0xfff3b5,0,peak,.105,.135);
+    // Wrapping paper, snug lids, crossed ribbons and tied loops.
+    for(const [u,v,s,c,trim] of [
+      [-.82,.5,.456,0x16a7b3,cream],[-.31,.92,.41,gold,scarf],
+      [.25,.7,.565,scarf,cream],[.84,.45,.385,0x176852,gold]
+    ]){
+      put(box,c,u,s*.45,v,s,s*.9,s);
+      put(box,c,u,s*.844,v,s*1.055,s*.178,s*1.055);
+      for(const across of [false,true]){
+        put(box,trim,u,s*.473,v,s*(across?1.072:.168),s*.945,s*(across?.168:1.072));
+      }
+      for(const k of [-1,1])put(ball,trim,u+k*s*.135,s*1.028,v,s*.313,s*.166,s*.172,k*.43);
+      put(ball,trim,u,s*1.024,v,s*.19);
+    }
+    finish();
+  }
+
+  function snowFriend(){
+    const {put,bead,finish}=display('Snowy greeter',DOCK.x-.16,DOCK.z+3.91,1.58,.64);
+    put(orb,snowWhite,0,.45,0,1.08,1.04,1.02);
+    put(orb,snowWhite,0,1.22,0,.855,.82,.83);
+    for(const k of [-1,1]){
+      put(orb,0x23203c,k*.154,1.278,.381,.069);
+      put(orb,0xff9588,k*.236,1.178,.33,.128,.068,.043);
+      put(band,0x704434,k*.544,.741,0,.05,.55,.05,-k*.95);
+      put(band,0x704434,k*.685,.903,0,.043,.2,.043,k*.15);
+    }
+    put(cone,0xff781a,0,1.211,.538,.14,.335,.14,0,1.49);
+    for(let j=-2;j<=2;j++){
+      const u=j*.057;
+      put(ball,0x302635,u,1.079+.011*j*j,.391,.036);
+    }
+    for(const [y,v] of [[.691,.458],[.519,.505],[.342,.497]])put(ball,0x243043,.025,y,v,.079);
+    put(band,scarf,0,.938,0,.719,.18,.719);
+    put(band,cream,0,.958,0,.726,.035,.726);
+    put(box,scarf,-.217,.719,.411,.17,.482,.114,-.253,-.366);
+    put(box,cream,-.263,.565,.475,.176,.053,.124,-.253,-.366);
+    put(orb,scarf,-.028,1.557,0,.756,.474,.707,.25);
+    put(band,cream,0,1.485,0,.835,.137,.814,.08);
+    put(orb,cream,-.272,1.755,0,.252);
+    for(const k of [-1,1])put(ball,pine,.194+k*.085,1.518,.36,.105,.196,.062,-.91*k);
+    bead(red,.19,1.509,.394,.093);
+    finish();
+  }
+
+  // Hang wreaths from existing streetlamps. Their geometry stays overhead
+  // and uses the lamp pole's original footprint and collision shape.
+  function streetWreaths(){
+    for(const {x,z} of _lampT){
+      const {put,bead,finish}=display('Lamppost wreath',x,z,z>0?Math.PI:0);
+      for(let j=0;j<18;j++){
+        const a=TAU*j/18,u=.568*Math.sin(a),y=3.95+.568*Math.cos(a);
+        put(ball,[pine,fir,mint][j%3],u,y,.174,.375);
+        if(j%2===0)bead(j%4?cream:red,u,y,.343,.123);
+      }
+      for(const k of [-1,1]){
+        put(ball,red,k*.19,3.52,.421,.425,.29,.21,k*.45);
+        put(box,red,k*.151,3.22,.393,.161,.47,.074,k*.422);
+      }
+      bead(gold,0,3.48,.52,.211);
+      finish();
+    }
+  }
+
+  function showDisplays(){
+    const eye=camera.position,s=robotState;
+    const dx=eye.x-s.x,dz=eye.z-s.z,length=dx*dx+dz*dz;
+    for(const {root,x,z,radius} of displays){
+      const u=x-s.x,v=z-s.z;
+      root.visible=u*u+v*v<86*86;
+      if(!root.visible||!radius||length<.01)continue;
+      // Hide the foreground prop only if it would cover the rover during orbit.
+      const t=clamp((u*dx+v*dz)/length,0,1);
+      if(t>0 && .85+(eye.y-.85)*t<(radius>1?4.15:1.92) &&
+          (u-dx*t)**2+(v-dz*t)**2<(radius+.28)**2)root.visible=false;
+    }
+  }
+
   function hire(cfg,lot,bin,root){
     const actor=People.create(cfg);
     actor.name=cfg.id;world.add(actor);
@@ -439,6 +623,9 @@ window.HolidayLife = (() => {
   function init(){
     if(houses.length)return;
     world.add(porchLamp);
+    deliveryTree();
+    snowFriend();
+    streetWreaths();
     for(const lot of villageLots){
       const worker=workers.find(({lot:key})=>{
         const p=WORLD.lots[key].house;
@@ -451,6 +638,7 @@ window.HolidayLife = (() => {
     tick(0,0);
   }
   function tick(dt,t){
+    showDisplays();
     glowMat.opacity=(stage>=2?.42:.25)+(REDUCED||stage<2?0:.08*Math.sin(2.4*t));
     shimmerMat.opacity=glowMat.opacity;
     let nearest=40;

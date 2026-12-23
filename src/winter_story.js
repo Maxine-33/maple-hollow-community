@@ -36,6 +36,7 @@ window.WinterStory=(()=>{
     if(n===3)JUICE.addCoins(100,robotState.x,robotState.z,{big:true});
     else persist();
     decorate();sfx('chime');Checkpoint.flush();
+    if(seasonName==='winter' && missionIdx<0)showChristmasCard();
     window.dispatchEvent(new CustomEvent('neighbor-progress',{detail:entry()}));
     story.close();
     toast(n===3?'Winter Lights · +100 coins · Happy holidays!':objective(n)+' · Open Stories to travel',3700);
