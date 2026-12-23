@@ -1,0 +1,165 @@
+<style>
+@font-face{font-family:Lilita;src:url(fonts/lilita-one-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-wght-normal.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+:root{--pine:#133831;--warm:#fffdf1;--banana:#ffcb30;--body:Nunito,system-ui,sans-serif;--disp:Nunito,system-ui,sans-serif}
+.yard{font:850 16px/1.18 var(--body);color:var(--pine);user-select:none}
+.yard svg{width:1.38em;height:1.38em;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:2.25;flex:none}
+.yard button,.yard .badge{color:inherit;font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:.45em;white-space:nowrap;
+background:var(--warm);border:2.5px solid var(--pine);border-radius:16px;padding:.65em .98em;box-shadow:0 3px 0 var(--pine),inset 0 -4px #e4e5cf;transition:transform .12s,filter .12s;touch-action:manipulation}
+.yard button:enabled:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.yard button:enabled:active{transform:translateY(2px);box-shadow:0 1px 0 var(--pine)}
+.yard button:focus-visible{outline:3px solid white;outline-offset:4px}
+.yard button:disabled{opacity:.58;cursor:default}
+.yard .round{width:46px;height:46px;border-radius:50%;padding:0}
+.yard .gold{background:linear-gradient(#ffda42,#ffbd20);box-shadow:0 4px 0 var(--pine),inset 0 4px #ffeb87,inset 0 -5px #eb901d}
+#intro{--menu:min(34vw,54vh,510px);--left:7.5vw}
+#introTop{position:absolute;top:clamp(15px,3.8vh,36px);left:3.5vw;right:3.5vw;display:flex;justify-content:space-between;align-items:center}
+#place{display:flex;align-items:center;gap:.4em;font-size:clamp(16px,1.42vw,24px);font-weight:1000;color:#153b3c;letter-spacing:-.035em}
+#place svg{color:#165657;fill:#ffcf34}
+#toggles,.btns{display:flex;align-items:center;gap:12px}
+#startMenu{position:absolute;width:var(--menu);left:var(--left);top:49%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:stretch}
+#wordmark{position:relative;transform:rotate(-5deg);margin:0 0 calc(var(--menu)*.105);font:400 calc(var(--menu)*.342)/.84 Lilita,Impact,sans-serif;letter-spacing:-.045em;text-align:center;color:#ffcb20;filter:drop-shadow(0 .045em 0 #123a30) drop-shadow(0 .045em .03em #09231847)}
+#wordmark span{display:block;position:relative;-webkit-text-stroke:.105em var(--pine);paint-order:stroke fill;text-shadow:0 .042em 0 #f28e19}
+#wordmark .titleBrand{width:95%;margin:0 auto .12em;padding:.13em .15em;background:var(--banana);border:.044em solid var(--pine);border-radius:.12em;box-shadow:inset 0 -.035em #eda024}
+#wordmark .titleBrand{font-size:.48em;color:var(--pine);-webkit-text-stroke:0;text-shadow:none;letter-spacing:.13em;padding:.09em .05em .11em .18em;border-width:.066em;border-radius:.22em;margin-bottom:.19em;width:90%}
+#wordmark span+span{font-size:.76em}
+#wordmark span+span{color:#fffef3;text-shadow:0 .042em #b7ddd0}
+#wordmark svg{position:absolute;width:.60em;height:.51em;right:-.1em;top:-.37em;fill:#8dd83d;stroke:var(--pine);stroke-width:3}
+#startMenu>button{border-radius:clamp(14px,1.4vw,24px);border-width:3px}
+#startBtn{font:normal calc(var(--menu)*.081)/1 Lilita,Impact,sans-serif;min-height:calc(var(--menu)*.177);gap:.53em}
+#startBtn svg{width:.8em;fill:currentColor}
+#loadout{position:absolute;bottom:8vh;left:71.3%;transform:translateX(-50%);display:flex;align-items:center;gap:17px}
+#moduleLabel{min-width:10em;display:flex;flex-direction:column;align-items:center;color:white;text-shadow:0 2px 5px #091e0c,0 0 12px #222;font:400 clamp(20px,1.9vw,30px)/1 Lilita,sans-serif}
+#dots{display:flex;gap:6px;margin-top:9px}
+#dots i{display:block;border-radius:12px;width:8px;height:8px;background:#fff;border:1px solid #25423266}
+#dots i.selected{width:24px;background:var(--banana);border-color:#6c592b}
+#dragRobot{position:absolute;inset:14% 0 19% 46%;cursor:grab;touch-action:none}
+#dragRobot:active{cursor:grabbing}
+#vig{display:none}
+body:has(#intro:not(.hidden)) :is(#joy,#actBtn){display:none!important}
+.yard.modal{margin:auto;max-width:min(92vw,480px);width:100%;background:var(--warm);border:3px solid var(--pine);box-shadow:0 6px var(--pine);border-radius:28px;text-align:center;padding:28px;max-height:87dvh;overflow:auto}
+.yard.modal::backdrop{background:#0b322f91;backdrop-filter:blur(4px)}
+.modal h2{font:400 34px/1.06 Lilita,Impact,sans-serif;font-synthesis:none}
+.modal .btns{justify-content:center;margin-top:20px;flex-wrap:wrap}
+.modal p{font-weight:750;font-size:17px;line-height:1.42;margin:10px auto}
+#intro{position:fixed;inset:0;z-index:31;touch-action:none;overflow:hidden;--menu:min(34vw,52vh,490px)}
+#introTop{z-index:4}
+#place{background:#fffdf1ed;border-radius:24px;padding:.34em .8em;font-size:clamp(14px,1.25vw,19px);box-shadow:0 2px 0 #173d4c40}
+#place svg{fill:none;color:#23728c}
+#wordmark{margin-bottom:calc(var(--menu)*.046)}
+#wordmark svg{width:.56em;height:.55em;right:-.07em;top:-.33em}
+#edition{white-space:nowrap;align-self:center;display:flex;align-items:center;gap:.55em;background:#b32738;color:#fff6db;letter-spacing:.095em;font:1000 calc(var(--menu)*.038)/1 Nunito,sans-serif;
+padding:.57em 1.1em;border:2px solid #fff6db;border-radius:24px;transform:rotate(-5deg);box-shadow:0 3px 0 #661d30; margin-bottom:calc(var(--menu)*.093)}
+#edition svg{width:1.08em;height:1.08em}
+#startBtn{font-size:clamp(18px,calc(var(--menu)*.078),42px);padding:.5em .4em;min-height:calc(var(--menu)*.2)}
+#startBtn small{display:block;font:900 max(11px,calc(var(--menu)*.038))/1.12 var(--body);margin-top:.26em}
+#moduleLabel small{font:1000 10px/1.3 var(--body);letter-spacing:.15em;margin-bottom:3px}
+#moduleLabel{background:#113831e6;box-shadow:0 2px 0 #13272166;text-shadow:none;padding:10px 16px;border-radius:18px;color:#fffef2;font-size:clamp(17px,1.45vw,24px);min-width:9.8em}
+#loadout{bottom:7%;gap:11px}
+#aboutOpen{border-radius:24px;height:44px;font-size:14px}
+#aboutGame{margin:auto;border:3px solid var(--pine);border-radius:24px;background:var(--warm);width:min(92vw,425px);max-height:88dvh;padding:24px;box-shadow:0 6px 0 var(--pine)}
+#aboutGame::backdrop{background:#072b28a6}
+#aboutGame h2{font:400 29px/1.1 Lilita,sans-serif}
+#aboutGame p{margin-top:12px;line-height:1.4;font-weight:720}
+#aboutGame button{width:100%;margin-top:22px}
+@media(max-width:355px){#place svg{display:none}#introTop #aboutOpen{font-size:11px;padding:4px 7px}}
+#modeSel>div{max-height:92dvh;overflow:auto}
+#topRight>div[style*="flex"]{flex-wrap:wrap;justify-content:flex-end}
+#intro [hidden]{display:none!important}
+@media(max-aspect-ratio:94/100){
+ #intro{--menu:min(73vw,30svh,388px)}
+ #introTop{top:2.1svh}
+ #toggles{gap:6px}
+ #place,#aboutOpen{font-size:12px;padding:6px 10px}
+ #aboutOpen{height:36px}
+ #toggles .round,#loadout .round{width:36px;height:36px;font-size:14px}
+ #startMenu{left:50%;top:12.5%;height:83.5%;transform:translateX(-50%);justify-content:flex-end}
+ #wordmark{position:absolute;top:0;left:0;width:100%;margin:0}
+ #edition{position:absolute;top:calc(var(--menu)*.54);font-size:max(9px,calc(var(--menu)*.04));padding-inline:.8em;letter-spacing:.12em}
+ #dragRobot{inset:31% 0 29%;z-index:1}
+ #loadout{left:50%;bottom:calc(7svh + var(--menu)*.29);gap:8px;z-index:2}
+ #moduleLabel{font-size:17px;padding:7px 13px}
+ #moduleLabel small{display:none}
+ #startBtn{gap:.33em;padding:.5em .15em}
+ #startBtn small{font-size:clamp(10px,calc(var(--menu)*.042),14px)}
+ #dots{margin-top:5px}
+ .yard.modal{padding:18px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #introTop{top:9px} #place{font-size:12px}
+ #loadout{bottom:4%;gap:6px}
+ #moduleLabel{font-size:14px;padding:6px 9px}
+ #moduleLabel small{display:none}
+ #intro{--menu:min(36vw,49svh)}
+ #startBtn small{display:none}
+ #startMenu{top:54%}#edition{font-size:9px}
+ #aboutOpen{height:32px;font-size:12px}
+ #toggles .round,#loadout .round{width:32px;height:32px}
+}
+</style>
+<svg style="display:none" aria-hidden="true"><defs>
+ <path id="snowIcon" d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M3 11l4-2-1-4M21 13l-4 2 1 4M6 19l1-4-4-2M18 5l-1 4 4 2"/>
+ <path id="nextIcon" d="m9 5 7 7-7 7"/>
+ <path id="leftIcon" d="m15 5-7 7 7 7"/>
+ <path id="speakerIcon" d="M3 9v6h4l5 4V5L7 9z M16 8q4 4 0 8 M19 5q7 7 0 14"/>
+ <path id="muteIcon" d="M3 9v6h4l5 4V5L7 9z M16 9l6 6m0-6-6 6"/>
+</defs></svg>
+<dialog class="yard" id="aboutGame" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle">Christmas in Maple Hollow</h2>
+  <p>Help your neighbors and light up the village for Christmas. The machines and tasks in this game are fictionalized for play.</p>
+  <p>Play solo without signing in. Your progress is saved in this browser when storage is available. Clearing site data can erase it.</p>
+  <p>The game has no analytics. The hosting service may log page requests when you play online.</p>
+  <button class="gold" id="aboutClose" autofocus>Back to menu</button>
+</dialog>
+<div class="yard" id="intro">
+  <div id="introTop">
+    <div id="place"><svg viewBox="0 0 24 24"><use href="#snowIcon"/></svg>Maple Hollow</div>
+    <div id="toggles">
+      <button id="aboutOpen" aria-haspopup="dialog" aria-controls="aboutGame">About this game</button>
+      <button class="round" id="soundHome" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><use href="#speakerIcon"/></svg></button>
+    </div>
+  </div>
+  <div id="dragRobot" title="Drag to turn Pip"></div>
+  <main id="startMenu">
+    <h1 id="wordmark" aria-label="Maple Hollow"><span class="titleBrand">MAPLE</span><span>HOLLOW</span><svg viewBox="0 0 68 68" aria-hidden="true"><path fill="#3e9f58" d="M22 45Q21 28 6 26Q17 19 11 4Q28 13 37 7Q31 19 42 27L32 44Z"/><path fill="#268455" d="M25 45Q40 45 44 31Q51 41 64 33Q55 47 65 57Q48 53 42 63L31 54Z"/><g fill="#e43638"><circle cx="14" cy="43" r="10"/><circle cx="29" cy="41" r="10"/><circle cx="23" cy="55" r="10"/></g></svg></h1>
+    <div id="edition"><svg viewBox="0 0 24 24"><use href="#snowIcon"/></svg>CHRISTMAS EDITION<svg viewBox="0 0 24 24"><use href="#snowIcon"/></svg></div>
+    <button id="startBtn" class="gold"><svg viewBox="0 0 24 24"><path d="M5 3v18L21 12z"/></svg><div><span>First Delivery</span><small>Unbox &amp; plan your first route</small></div></button>
+  </main>
+  <div id="loadout">
+    <button class="round" id="prevMod" aria-label="Previous module"><svg viewBox="0 0 24 24"><use href="#leftIcon"/></svg></button>
+    <div id="moduleLabel"><small>MODULE PREVIEW</small><span aria-live="polite"></span><div id="dots"><i></i><i></i><i></i></div></div>
+    <button class="round" id="nextMod" aria-label="Next module"><svg viewBox="0 0 24 24"><use href="#nextIcon"/></svg></button>
+  </div>
+</div>
+<dialog class="yard modal" id="gameConfirm" aria-labelledby="confirmTitle" aria-describedby="confirmBody">
+  <form method="dialog">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmBody"></p>
+    <div class="btns">
+      <button value="cancel" autofocus>Cancel</button>
+      <button class="gold" id="confirmAction" value="continue"></button>
+    </div>
+  </form>
+</dialog>
+
+<style>
+#hud #topRight{pointer-events:none;max-width:calc(100vw - 361px);overflow:visible;gap:9px}
+#driveControls,#driveStatus,#driveDetails{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+#driveDetails{background:var(--panel-2);width:min(345px,85vw);padding:12px;border-radius:16px;pointer-events:auto;max-height:60dvh;overflow:auto;box-shadow:0 7px 28px #080e0952}
+#driveDetails :is(.chip,.iconbtn){flex-grow:1;justify-content:center}
+#topRight .iconbtn,#topRight .chip{font-weight:800}
+#hud #missionCard,#hud .chip,#hud .iconbtn{background-color:#112e28ed;border-color:#ffffff47}
+#hud #missionCard{border-radius:18px}
+#hud #mcTitle{font-family:Lilita,sans-serif;font-weight:400;font-size:22px}
+#shortcut{display:block;margin-top:10px;background:var(--banana);color:var(--pine);padding:8px 14px;font-size:14px;font-weight:1000;border:0;border-radius:10px;pointer-events:auto}
+#toast{bottom:16vh}
+@media(max-width:900px){#hintBar{display:none}#driveControls{max-width:242px}#hud #mcTitle{font-size:17px}#hud #topRight{max-width:42vw;right:10px;top:12px}#driveStatus{gap:3px}#hud #mcNums{flex-wrap:wrap}#shortcut{font-size:11px;padding:7px}#dlg{max-height:50dvh;overflow:auto}#prompt{font-size:12px;max-width:90vw;white-space:normal}#toast{bottom:28vh;max-width:85%;width:max-content}#personaInner{max-height:88dvh;overflow:auto}#end{overflow:auto;align-items:start}}
+@media(pointer:coarse){#actBtn:not(.hidden){display:block}#joy{bottom:28px}#actBtn{bottom:50px}#prompt{bottom:155px}}
+@media(max-width:680px),(max-aspect-ratio:1/1){
+ #hud #topRight{max-width:42vw;max-height:55vh;pointer-events:auto}
+ #topRight .chip,#topRight .iconbtn{font-size:10px;padding:4px 6px}
+ #missionCard{width:48vw;left:8px;top:12px;padding:10px}
+ #mcTitle{font-size:16px}
+ #mcPhase,#mcObj,#mcNums{font-size:10px}
+}
+</style>

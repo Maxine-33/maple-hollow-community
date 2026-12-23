@@ -1,0 +1,157 @@
+<style>
+#parcelOffer{inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:transparent;color:var(--warm);text-align:center;touch-action:none;user-select:none}
+#parcelOffer::backdrop{background:linear-gradient(#102e3959,transparent 33%,transparent 70%,#10312450)}
+body:has(#parcelOffer[open]) :is(#hud,#joy,#actBtn,#mapPanel){display:none!important}
+body:has(#parcelOffer[open],#deliveryScene[open]) #floatLayer{display:none}
+#parcelOpen:disabled{cursor:default;outline:none}
+#parcelOpen:disabled #parcelHint{visibility:hidden}
+#parcelOffer header{position:absolute;top:max(6vh,env(safe-area-inset-top));width:100%;pointer-events:none}
+#parcelOffer small{display:inline-block;border-radius:24px;padding:7px 17px;background:var(--pine);color:var(--banana);font:1000 clamp(10px,1.5vw,13px) var(--body);letter-spacing:.14em;text-transform:uppercase}
+#parcelTitle{margin:9px 0 0;font:400 clamp(32px,min(9vw,8vh),74px)/1 Lilita,var(--body);text-shadow:0 .065em 0 var(--pine),0 .1em .2em #112e29aa;-webkit-text-stroke:.08em var(--pine);paint-order:stroke fill}
+/* The button is projected onto the parcel. Only the 3D box is actionable. */
+#parcelOpen{position:absolute;border:0;background:none;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#parcelOpen:focus-visible{outline:3px dashed var(--warm);outline-offset:6px;border-radius:14px}
+#parcelHint{position:absolute;left:50%;top:calc(100% + clamp(16px,3.6vh,40px));transform:translateX(-50%);white-space:nowrap;background:var(--pine);color:var(--warm);font:950 clamp(14px,2.25vh,20px)/1.3 var(--body);border-radius:18px;padding:.6em 1.15em;pointer-events:none;box-shadow:0 3px 0 #12312b3b}
+#parcelHint::before{content:"";background:var(--pine);position:absolute;left:50%;top:0;width:15px;height:15px;border-radius:3px;transform:translate(-50%,-40%) rotate(45deg)}
+#parcelHint b{color:var(--banana)}
+#parcelHint .tap{display:none}
+@media(pointer:coarse){#parcelHint .tap{display:inline}#parcelHint .click{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ #parcelHint{animation:parcelBob 2s ease-in-out infinite}
+ @keyframes parcelBob{50%{transform:translate(-50%,5px)}}
+}
+@media(max-height:460px){#parcelOffer header{top:4vh}#parcelTitle{margin-top:4px;font-size:clamp(23px,8vh,32px)}#parcelOffer small{padding:4px 12px}}
+#driveRoute{display:flex;justify-content:flex-end;align-items:stretch;gap:6px;max-width:100%}
+#driveRoute:not(:has(button:not(.hidden))),body.survey #driveRoute,body.guiding #driveRoute{display:none}
+#hud #driveRoute button{pointer-events:auto;justify-content:center;line-height:1.15;min-height:40px;padding:7px 12px;font:1000 14px/1.15 var(--body);border-radius:12px;border:2px solid var(--pine);box-shadow:0 3px var(--pine);background:var(--warm);color:var(--pine)}
+#hud #driveRoute #autoBtn,#hud #autoBtn.hidden+#mapShortcut{background:var(--banana)}
+#hud #driveRoute button:active{transform:translateY(2px);box-shadow:0 1px var(--pine)}
+@media(max-width:900px){
+ #hud #driveRoute button{font-size:12px;padding:6px 8px}
+}
+@media(max-width:540px){
+ #driveRoute{flex-direction:column;width:100%}
+ #hud #driveRoute button{padding:5px;min-height:38px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #hud #driveRoute button{min-height:34px;padding:4px 6px}
+ #hud #topRight{gap:6px}
+ #hud #driveControls .iconbtn,#hud #driveStatus .chip{font-size:10px;padding:4px}
+}
+#deliveryScene{inset:0;margin:0;padding:0;background:none;width:100%;height:100%;max-width:none;max-height:none;border:0;overflow:hidden}
+#deliveryScene::backdrop{background:transparent}
+body:has(#deliveryScene[open]) :is(#hud,#joy,#actBtn,#vig,#mapPanel){visibility:hidden}
+#deliveryScene[open]{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:6px;padding:clamp(12px,4vh,38px) 14px}
+#deliveryScene header{width:min(100%,940px);display:flex;align-items:center;justify-content:space-between}
+#deliveryScene header span{background:#133831;color:var(--warm);border-radius:30px;padding:10px 18px;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+#deliveryFocus{width:min(860px,100%);min-height:1px}
+#deliveryFocus.attaching{touch-action:none;cursor:grab}
+#deliveryFocus.attaching:active{cursor:grabbing}
+#deliveryText{display:grid;gap:9px;justify-items:center;width:min(540px,100%);text-align:center;background:var(--warm);padding:20px 26px;border:3px solid var(--pine);box-shadow:0 5px var(--pine);border-radius:26px}
+#deliveryScene h2,#lawnEditor h2{margin:0;font:400 clamp(25px,4vw,37px)/1.05 Lilita,var(--body)}
+#deliveryScene p{margin:0;font:750 16px/1.35 var(--body);color:#36554b;max-width:46ch}
+#deliveryScene button{min-height:40px}
+#deliveryScene #deliveryGo{min-width:190px}
+#deliverySteps{display:flex;gap:6px}
+#deliverySteps i{width:28px;height:6px;border-radius:8px;background:#d5e5cc}
+#deliverySteps i.done{background:#eda71b}
+#lawnEditor{max-width:min(94vw,910px);text-align:left;max-height:94dvh;padding:20px 22px 24px}
+#lawnEditor header,#lawnEditor footer,#lawnControls,#lawnStats{display:flex;gap:9px;align-items:center;justify-content:space-between}
+#lawnEditor header small{display:block;text-transform:uppercase;letter-spacing:.11em;color:#427464;font:1000 12px var(--body);margin-bottom:3px}
+#lawnEditor .round{width:39px;height:39px;font-size:21px}
+#lawnPlan{position:relative;margin:13px auto;width:min(100%,86vh);border-radius:18px;border:2px solid #143d34;overflow:hidden;background:#b8d58b}
+#lawnCanvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+#lawnControls{justify-content:flex-start;flex-wrap:wrap;margin:15px 0 10px}
+#lawnControls button{border-radius:12px;padding:8px 12px;font-size:14px}
+#lawnControls button[aria-pressed=true]{background:var(--pine);box-shadow:0 3px 0 #50957f;color:white}
+#lawnControls button[id="lawnExclude"][aria-pressed=true]{background:#ad4330;box-shadow:0 3px 0 #74321d}
+#lawnHint{font:750 15px/1.35 var(--body);color:#385e51;margin:0}
+#lawnHint.bad{color:#a23e2e}
+#lawnStats{justify-content:flex-start;gap:15px;color:#466358;font-size:14px}
+#lawnStats b{display:block;color:var(--pine);font-size:19px}
+#lawnEditor footer{padding-top:13px;border-top:2px solid #dfe7d3;margin-top:13px}
+#lawnEditor footer div:last-child{display:flex;gap:8px}
+#lawnEditor footer button{padding:10px 15px}
+#guidePanel{position:absolute;pointer-events:auto;top:18px;left:18px;width:min(300px,46vw);padding:13px 15px;background:#11382ff7;color:var(--warm);border:1px solid #ffffff66;border-radius:18px}
+#guidePanel strong{font:400 20px/1 Lilita,var(--body);display:block}
+#guideProgress{margin:7px 0 10px;display:block;font-size:13px}
+#guidePanel button{padding:7px 12px;font-size:14px;border-radius:11px;box-shadow:none;color:var(--pine);border:none}
+body.guiding #hud :is(#missionCard,#trailInfo,#autoBtn){display:none!important}
+body.survey #guidePanel{display:none}
+@media(max-width:900px){
+ #guidePanel{top:12px;left:8px;padding:10px;font-size:12px}
+ #guidePanel button{padding:6px 8px;font-size:12px}
+ #lawnControls{gap:7px}
+ #lawnControls button{padding:7px 10px;font-size:13px}
+}
+@media(max-width:600px){
+ #deliveryText{padding:16px}#deliveryScene p{font-size:14px}
+ #deliveryScene header span{font-size:11px;padding:10px}
+ #deliveryScene header button{font-size:13px}
+ #lawnEditor{padding:16px 13px 19px}
+ #lawnEditor footer{flex-wrap:wrap}
+ #lawnEditor footer div:last-child{width:100%}
+ #lawnEditor footer button{flex:1;padding:11px 8px;font-size:14px}
+ #lawnStats{width:100%;justify-content:space-between}
+ #lawnStats b{display:inline;font-size:15px;margin-left:4px}
+ #lawnEditor header small{font-size:10px}
+ #lawnHint{font-size:13px}
+ #lawnControls{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 6px}
+ #lawnControls button{padding:9px 4px}
+ #guidePanel strong{font-size:17px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #deliveryScene[open]{grid-template-columns:1fr min(42vw,390px);grid-template-rows:auto 1fr}
+ #deliveryScene header{grid-column:1/-1}
+ #deliveryText{align-self:center;font-size:14px;gap:6px;padding:12px}
+ #deliveryScene p{font-size:13px}#deliveryScene h2{font-size:23px}
+ #lawnEditor[open]{display:grid;grid-template-columns:1fr 40%;gap:10px 14px;padding:11px 14px 16px}
+ #lawnEditor header{grid-column:1/-1}#lawnEditor h2{font-size:22px}#lawnEditor header small{display:none}
+ #lawnPlan{grid-column:1;grid-row:2/5;margin:auto;align-self:center}
+ #lawnControls{margin:0;gap:7px}#lawnControls button{padding:5px 7px;font-size:12px}
+ #lawnEditor footer{margin:0;flex-wrap:wrap;padding-top:4px}
+ #lawnEditor footer button{font-size:13px;padding:7px}
+ #lawnHint,#lawnStats,#lawnStats b{font-size:12px}
+ #lawnStats b{display:inline;margin-left:4px}
+}
+</style>
+<dialog id="parcelOffer" aria-labelledby="parcelTitle">
+  <header><small>Maple Hollow · Day one</small><h2 id="parcelTitle">Special delivery!</h2></header>
+  <button type="button" id="parcelOpen" aria-label="Open the parcel" autofocus>
+    <span id="parcelHint" aria-hidden="true"><b class="click">Click</b><b class="tap">Tap</b> the box to open</span>
+  </button>
+</dialog>
+<button id="mapShortcut" class="hidden" aria-controls="lawnEditor" aria-haspopup="dialog">Plan mowing route</button>
+<section id="guidePanel" class="yard hidden" aria-label="Mowing route">
+  <strong id="guideTitle">Pip · Auto mow</strong>
+  <span id="guideProgress"></span>
+  <button id="guidePause" class="gold">Pause</button> <button id="guideStop">Stop</button>
+</section>
+<dialog id="deliveryScene" class="yard" aria-labelledby="deliveryTitle">
+  <header><span>Maple Hollow · Day one</span><button id="skipDelivery">Skip story</button></header>
+  <div id="deliveryFocus"></div>
+  <section id="deliveryText">
+    <div id="deliverySteps" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <h2 id="deliveryTitle"></h2><p id="deliveryLine"></p>
+    <button class="gold" id="deliveryGo" autofocus>Open box</button>
+  </section>
+</dialog>
+<dialog id="lawnEditor" class="yard modal" aria-labelledby="lawnTitle">
+  <header><div><small id="lawnPlace">Henderson Estate · Mower</small><h2 id="lawnTitle">Map your lawn</h2></div>
+    <button class="round" id="lawnClose" aria-label="Close map">×</button></header>
+  <div id="lawnControls">
+    <button id="lawnBoundary" aria-pressed="true">Boundary</button>
+    <button id="lawnExclude" aria-pressed="false">No-go zone</button>
+    <button id="lawnTurn">Rotate rows</button>
+    <button id="lawnSample">Try sample</button>
+    <button id="lawnUndo">Undo</button>
+    <button id="lawnReset">Clear</button>
+    <button id="lawnSection" class="hidden"></button>
+  </div>
+  <div id="lawnPlan"><canvas id="lawnCanvas" width="1584" height="864" aria-label="Draw on Robert’s lawn"></canvas></div>
+  <p id="lawnHint" aria-live="polite"></p>
+  <footer>
+    <div id="lawnStats"><span>Lawn<b id="lawnArea">—</b></span><span>Route<b id="lawnLength">—</b></span><span>No-go<b id="lawnCount">0</b></span></div>
+    <div><button id="lawnSave">Save map</button><button id="lawnRun" class="gold">Start mowing</button></div>
+  </footer>
+</dialog>

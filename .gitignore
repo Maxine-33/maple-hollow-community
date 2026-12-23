@@ -1,0 +1,42 @@
+# Generated pages and local QA output
+/index.html
+/.site-build/
+/dist/
+/build/
+/coverage/
+/test-results/
+/playwright-report/
+*.log
+
+# Development tools
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+.DS_Store
+.idea/
+.vscode/
+
+# Local configuration and private material
+.env
+.env.*
+.vercel/
+*.key
+*.pem
+*.p12
+*.pfx
+*.kdbx
+*.sqlite*
+*.db
+*.har
+*.blend
+*.blend[0-9]*
+*.step
+*.stp
+*.iges
+*.igs
+*.dwg
+*.zip
+*.tar.gz

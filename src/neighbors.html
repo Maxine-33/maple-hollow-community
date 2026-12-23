@@ -1,0 +1,63 @@
+<style>
+#neighborDialog {
+  width:min(510px,calc(100% - 24px)); max-width:none; max-height:calc(100dvh - 32px); box-sizing:border-box;
+  padding:0; border:0; border-radius:26px; background:#fffdf2; color:#173c34; text-align:left;
+  margin:auto auto clamp(18px,7vh,88px); font:750 16px/1.44 Nunito,sans-serif;
+  box-shadow:0 18px 72px #062f3060,0 3px 0 #f9f5db; overflow-y:auto; overscroll-behavior:contain;
+}
+#neighborDialog::backdrop {background:linear-gradient(#14342e06,#0d373452)}
+#neighborDialog button {font:850 15px/1.32 Nunito,sans-serif; cursor:pointer; touch-action:manipulation; transition:background .14s}
+#neighborDialog button:focus-visible {outline:3px solid #cb5e35; outline-offset:2px}
+#neighborDialog header {display:flex; align-items:center; justify-content:space-between; padding:12px 19px 12px 24px; background:#16493f; color:#ffdf72; font-weight:950; font-size:12px; letter-spacing:.1em; text-transform:uppercase; gap:12px}
+#neighborDialog header button {color:#fffdeb; background:#ffffff17; height:32px; width:32px; border-radius:50%; font-size:22px; line-height:1; border:0; padding:0}
+#neighborDialog header button:hover {background:#ffffff33}
+#nbBody {padding:21px 25px 24px}
+#nbIntro {display:flex; align-items:center; gap:17px}
+#nbIntro img {width:88px; height:88px; background:linear-gradient(155deg,#ffdf74,#ffb354); border-radius:50%; object-fit:cover; box-shadow:0 0 0 3px #fff,0 0 0 5px #f3e3b4}
+#nbIntro h2 {margin:0 0 4px; font:400 31px/1.04 Lilita,Nunito,sans-serif; color:#163e38}
+#nbIntro small {display:block; font-size:13px; color:#51736a; font-weight:850}
+#nbText {font-size:16px; margin:16px 0; font-weight:750}
+#nbOptions {display:grid; gap:8px}
+#nbOptions button {text-align:left; display:flex; align-items:center; justify-content:space-between; border:0; padding:12px 17px; border-radius:15px; min-height:45px; background:#f6cc48; color:#163d32; gap:12px}
+#nbOptions button:hover {background:#ffdc68}
+#nbOptions button + button {background:#deeee4}
+#nbOptions button + button:hover {background:#cfe4d5}
+#nbOptions button::after {content:'›'; font-size:24px; line-height:.85}
+#nbPuzzle:empty,#nbOptions:empty {display:none}
+#nbPuzzle {margin:0 auto; text-align:center}
+#nbTiles {display:grid; width:min(100%,280px,45vh); margin:auto; grid-template-columns:1fr 1fr; gap:4px; padding:7px; background:#17483d; border-radius:12px}
+#nbTiles button {background-size:200% 200%; border:0; border-radius:3px; padding:0; aspect-ratio:1; overflow:hidden; transition:transform .16s ease-out}
+#nbTiles button:focus-visible {outline-offset:-4px; outline-color:#fcce39}
+#nbPostcard {display:block; width:min(100%,280px,36vh); height:auto; margin:0 auto 18px; border:6px solid #fff; border-radius:8px; box-shadow:0 2px 10px #16493f30}
+#nbProgress {display:block; margin:13px auto 3px; color:#346156; font-size:14px; font-weight:900}
+#nbScore {display:flex; justify-content:center; gap:9px; margin-bottom:16px; align-items:center}
+#nbScore span {border-radius:50%; width:34px; height:34px; line-height:34px; background:#e2ebe0; font-weight:950}
+#nbScore span.lit {color:#fffef1; background:#277665}
+#nbScore span.playing {background:#ffce51; color:#132f2e}
+#nbBells {display:flex; gap:10px; margin-bottom:19px}
+#nbBells button {flex:1; color:#173b32; border:0; padding:11px 0; background:#89d8c4; border-bottom:4px solid #549f8f; border-radius:15px}
+#nbBells button:nth-child(2) {background:#fed673; border-color:#deb04a}
+#nbBells button:nth-child(3) {background:#fbaf8d; border-color:#d7835b}
+#nbBells button b {display:block; font:400 26px Lilita,sans-serif}
+#nbBells button.playing,#nbBells button:active {background:white; border-color:#154339}
+#nbPuzzle #nbReplay,#nbPuzzle #nbHint {background:none; color:#1b584b; border:0; padding:8px 14px; text-decoration:underline; text-underline-offset:4px}
+#nbPuzzle button:disabled {cursor:default; opacity:.68}
+#nbBells button.playing:disabled {opacity:1; outline:3px solid #16493f}
+@media (max-width:540px),(max-height:550px){
+  #neighborDialog {margin:auto auto 16px}
+  #nbBody {padding:16px 19px}
+  #nbIntro img {width:64px; height:64px}
+  #nbIntro h2 {font-size:26px}
+  #nbText {font-size:15px; margin:12px 0}
+  #neighborDialog header {padding:8px 14px 8px 18px}
+}
+</style>
+<dialog id="neighborDialog" aria-labelledby="nbTitle">
+  <header><span id="nbStory"></span><button type="button" aria-label="Close" id="nbClose">×</button></header>
+  <div id="nbBody">
+    <div id="nbIntro"><img alt="" id="nbPortrait" hidden><div><h2 id="nbTitle"></h2><small id="nbRole"></small></div></div>
+    <p id="nbText"></p>
+    <div id="nbPuzzle"></div>
+    <div id="nbOptions"></div>
+  </div>
+</dialog>

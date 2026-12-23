@@ -1,0 +1,111 @@
+<style>
+#wildFind{position:absolute;top:19px;left:50%;transform:translateX(-50%);pointer-events:auto;
+  display:flex;gap:10px;align-items:center;text-align:left;padding:6px 15px 6px 7px;white-space:nowrap;
+  font:900 13px/1.2 var(--body);background:var(--pine);color:var(--warm);border:2px solid var(--warm);
+  border-radius:38px;box-shadow:0 3px 15px #061e2240}
+#wildFind img{width:52px;height:52px;border-radius:50%;background:#d3e9b4}
+#wildFind b{display:block;color:#ffda58;font:400 20px/1.1 Lilita,sans-serif}
+#wildFind.rare,#wildFind.rare img{border-color:var(--banana);background-color:#203859}
+#wildFind.rare img{background:#ffcf49}
+#wildFind:hover{filter:brightness(1.1)}
+#wildAlbum{width:820px;max-width:95vw;max-height:94dvh;padding:20px;text-align:left;overscroll-behavior:contain}
+#wildAlbum header,#wildActions{display:flex;align-items:center;gap:10px}
+#wildAlbum header{margin-bottom:16px}
+#wildAlbum header>div{flex:1}
+#wildAlbum header small,#wildSight{font-weight:1000;letter-spacing:.12em;text-transform:uppercase;color:#3b795e;font-size:12px}
+#wildAlbum h2{font-size:32px}
+#wildAlbum #wildCount{font-weight:1000;background:#e5f1cf;padding:9px 13px;border-radius:21px;font-size:15px}
+#wildLayout{display:grid;align-items:center;gap:22px;grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+#wildCard{display:block;width:100%;height:auto;border-radius:6%;box-shadow:0 4px 0 #12393124}
+#wildChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#wildChoices button{position:relative;display:grid;gap:2px;justify-items:center;border-color:#b1c9a4;
+  padding:5px 2px 8px;font-size:13px;background:#eef6df;box-shadow:0 2px #abc29d}
+#wildChoices img{width:52px;height:52px}
+#wildChoices i{position:absolute;right:5px;top:3px;font-size:13px;font-style:normal;color:#16704e}
+#wildChoices button.rare{border-color:#dfae40;background:#fff0c6;box-shadow:0 2px #e1af33}
+#wildChoices .rare i{color:#8d5900}
+#wildChoices button[aria-pressed=true]{border-color:var(--pine);background:var(--banana);box-shadow:0 2px var(--pine)}
+#wildChoices .unseen img{filter:brightness(0);opacity:.60}
+#wildAlbum button:focus-visible{outline:3px solid #2275cb;outline-offset:2px}
+#wildInfo{line-height:1.25;margin:18px 0 15px}
+#wildArea{display:block;margin:5px 0;font:400 22px/1.15 Lilita,sans-serif}
+#wildAlbum #wildNote{margin:0;color:#446458;font:800 15px/1.38 var(--body)}
+#wildActions button{font-size:15px;min-height:44px;padding:9px 14px;flex:1}
+@media(max-width:1100px){
+  #wildFind{top:auto;bottom:15vh}
+}
+@media(max-width:780px){
+  #wildAlbum{padding:13px}
+  #wildAlbum header{margin-bottom:11px}
+  #wildLayout{gap:16px}
+  #wildAlbum h2{font-size:26px}
+  #wildChoices{gap:7px}
+  #wildChoices button{font-size:12px;padding:3px 0 6px;border-radius:13px}
+  #wildChoices img{width:51px;height:51px}
+  #wildArea{font-size:19px}
+  #wildAlbum #wildNote{font-size:14px}
+  #wildActions button{font-size:14px;padding:6px}
+  #wildInfo{margin:13px 0 10px}
+}
+@media(max-width:645px){
+  #wildLayout{display:block}
+  #wildAlbum{width:430px}
+  #wildAlbum header{gap:7px}
+  #wildAlbum header small,#wildSight{font-size:10px;letter-spacing:.07em}
+  #wildAlbum #wildCount{padding:7px 9px;font-size:13px}
+  #wildCard{width:clamp(130px,80dvh - 408px,245px);margin:0 auto 13px}
+  #wildChoices img{width:clamp(29px,5dvh,44px);height:auto;aspect-ratio:1}
+  #wildChoices button{font-size:clamp(10px,3vw,12px)}
+  #wildChoices i{right:3px;top:1px;font-size:11px}
+  #wildFind{bottom:29vh;padding:4px 12px 4px 5px;gap:6px;font-size:11px}
+  #wildFind img{width:37px;height:37px}
+  #wildFind b{font-size:16px}
+}
+@media(max-height:510px) and (min-width:646px){
+  #wildAlbum{padding:10px 15px;width:666px}
+  #wildAlbum header{margin-bottom:8px}
+  #wildAlbum header small{display:none}
+  #wildAlbum h2{font-size:23px}
+  #wildAlbum #wildClose{width:36px;height:36px}
+  #wildCard{max-width:56dvh;margin:auto}
+  #wildLayout{grid-template-columns:minmax(0,1fr) minmax(0,1.85fr);gap:14px}
+  #wildChoices img{width:32px;height:32px}
+  #wildChoices button{font-size:11px;padding:2px 3px;grid-template-columns:32px 1fr}
+  #wildInfo{margin:8px 0}
+  #wildArea{font-size:18px;margin:2px 0}
+  #wildAlbum #wildNote{font-size:13px}
+  #wildActions button{font-size:14px;padding:6px;min-height:36px}
+}
+@media(max-height:740px) and (min-width:340px) and (max-width:645px){
+  #wildChoices button{grid-template-columns:26px 1fr;padding:4px 3px;min-height:44px}
+  #wildChoices img{width:26px}
+  #wildChoices i{font-size:9px;top:0}
+  #wildCard{width:clamp(118px,80dvh - 370px,220px)}
+  #wildInfo{margin:10px 0}
+}
+</style>
+<button id="wildFind" class="hidden" aria-live="polite">
+  <img alt=""><span><b></b>View wildlife card ›</span>
+</button>
+<dialog class="yard modal" id="wildAlbum" aria-labelledby="wildTitle">
+  <header>
+    <div><small>Maple Hollow</small><h2 id="wildTitle">Wildlife cards</h2></div>
+    <span id="wildCount"></span>
+    <button class="round" id="wildClose" aria-label="Close wildlife cards" autofocus>✕</button>
+  </header>
+  <div id="wildLayout">
+    <canvas id="wildCard" width="800" height="1000" role="img"></canvas>
+    <div>
+      <div id="wildChoices"></div>
+      <div id="wildInfo" aria-live="polite">
+        <span id="wildSight"></span>
+        <strong id="wildArea"></strong>
+        <p id="wildNote"></p>
+      </div>
+      <div id="wildActions">
+        <button id="wildGo" class="gold">Visit habitat</button>
+        <button id="wildSave">Save PNG</button>
+      </div>
+    </div>
+  </div>
+</dialog>

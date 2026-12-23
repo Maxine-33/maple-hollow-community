@@ -1,0 +1,226 @@
+<style>
+body.survey :is(#joy,#actBtn,#hintBar,#prompt){display:none!important}
+body.flying :is(#hud,#joy,#actBtn,#mapPanel){opacity:0}
+body.flying :is(#hud,#hud *,#joy,#actBtn,#mapPanel,#mapPanel *){pointer-events:none!important}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.flying) :is(#hud,#joy,#actBtn,#mapPanel){transition:opacity .24s}
+}
+#mapPanel{position:fixed;left:18px;top:18px;z-index:22;width:min(248px,60vw);max-height:calc(100dvh - 36px);overflow:auto}
+#mapPanel .kbd{border:none;cursor:pointer;min-width:36px;min-height:32px}
+#mapPanel .kbd[aria-pressed="true"]{background:var(--acc);color:#171204}
+@media(max-width:640px){
+  body.survey #hud #topRight{display:none}
+  #mapPanel{top:10px;left:10px;width:min(248px,calc(100vw - 20px))}
+}
+
+#dlgAva{overflow:hidden}#dlgAva img{width:100%;height:100%;object-fit:cover}
+#hud #hintBar{left:190px;right:20px;bottom:18px;max-width:none;gap:6px}
+#hintBar .chip:nth-child(n+5),#verTag{display:none}
+#hud #toast{bottom:23vh}
+#hud #prompt{bottom:11vh;max-width:74vw;white-space:normal;text-align:center;width:max-content;cursor:pointer;pointer-events:auto;background:#10372ff0;border-radius:22px}
+#hud #prompt .kbd{background:var(--banana);color:var(--pine);font-weight:1000}
+#hud #mcObj{line-height:1.42}
+#townPanel{position:absolute;bottom:20px;left:20px;display:flex;flex-direction:column;gap:8px;pointer-events:auto;align-items:center}
+#townPanel #stories{padding:0 0 5px;display:grid;justify-items:center;gap:3px;font-size:15px;background:var(--pine);color:var(--warm);border:3px solid #fffdf0;border-radius:92px 92px 23px 23px;box-shadow:0 4px 14px #002d2447}
+#stories canvas{width:139px;height:139px;border-radius:50%;border:3px solid #123931}
+#stories span{display:flex;align-items:center;gap:6px}#stories svg{width:18px;height:18px;color:var(--banana)}
+#hud #dockBtn{display:flex;gap:6px;align-items:center;border:1px solid #fffffe65;color:var(--warm);pointer-events:auto;min-height:34px}
+#dockBtn svg{fill:var(--banana);width:12px;height:16px}
+#hud #dockBtn[data-state="charging"] svg{fill:#6ff3be}
+#dockBtn:disabled{opacity:.85;cursor:default}
+#hud #driveStatus{align-items:center}
+#hud:has(#trailInfo:not(.hidden)) #missionCard{display:none}
+#hud #trailInfo{position:absolute;top:18px;left:18px;display:flex;gap:13px;align-items:center;pointer-events:auto;
+ color:var(--warm);background:#112e28f5;border:1px solid #ffffff60;border-radius:20px;max-width:min(320px,48vw);
+ padding:13px 16px;font:850 14px/1.23 var(--body);text-align:left;box-shadow:0 4px 16px #07201522}
+#trailInfo img{width:60px;height:60px;object-fit:cover;border-radius:50%;background:#ffcf4b;border:2px solid white}
+#trailInfo b{display:block;font:400 21px/1.15 Lilita,sans-serif;margin:4px 0}
+#trailInfo small{color:#ffda58;font-weight:1000;text-transform:uppercase;letter-spacing:.09em}
+#trailInfo i{display:inline-block;color:#ffda58;font-style:normal;margin-right:4px}
+@media(max-width:900px){
+ #hud #trailInfo{left:8px;top:12px;font-size:12px;padding:10px;flex-direction:column;align-items:flex-start;gap:6px}
+ #trailInfo img{width:42px;height:42px}
+ #trailInfo b{font-size:17px}
+}
+@media(max-height:550px){#trailInfo img{display:none}}
+#storyAtlas{width:940px;max-width:94vw;max-height:91dvh;border-radius:28px;padding:24px;text-align:left}
+#storyAtlas>header,#storyAtlas footer,#atlasProgress,#storyChoices{display:flex;align-items:center;gap:12px}
+#storyAtlas>header{justify-content:space-between;margin-bottom:19px}
+#storyAtlas header h2{font-size:clamp(25px,3vw,38px);margin:3px 0 0}
+#storyAtlas small{color:#457262;letter-spacing:.09em;font-weight:1000;text-transform:uppercase;font-size:12px}
+#storyAtlas .round{width:39px;height:39px;font-size:24px}
+#atlasBody{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+#atlasScene{background:#c7e6a2;border-radius:22px;position:relative;isolation:isolate;overflow:hidden;min-height:370px;border:2px solid var(--pine)}
+#atlasScene canvas{width:100%;height:100%;position:absolute}
+#atlasScene>button{position:absolute;transform:translate(-50%,-75%);border-radius:50%;width:58px;height:58px;padding:0;box-shadow:0 3px 0 #113830;background:#fdfaed;transition:scale .12s}
+#atlasScene>button.chosen{background:var(--banana);outline:3px solid white;z-index:1}
+#atlasScene>button:hover{scale:1.06}
+#atlasScene img,#storyChoices img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+#atlasScene>button span{position:absolute;top:104%;font-size:13px;background:var(--pine);padding:3px 7px;border-radius:12px;color:white}
+#atlasScene [data-story="winter"]{margin-top:-44px;margin-left:-10px}
+#atlasScene [data-story="winter"][data-place="owl"]{margin-left:min(24px,calc(16% - 34px));margin-top:5px}
+#atlasScene [data-place="owl"] span{right:0}
+#atlasScene:has([data-place="owl"]) [data-story="bells"] span{right:110%;top:25%}
+#atlasScene [data-story="winter"] span,#atlasScene [data-story="post"] span{top:auto;bottom:106%}
+#atlasScene .chosen span{color:var(--banana)}
+#atlasScene #atlasKey{position:absolute;left:14px;bottom:14px;background:#fffdf1ed;border-radius:16px;font-size:12px;padding:6px 11px}
+#storyChoices{flex-direction:column;align-items:stretch;gap:9px}
+#storyChoices button{text-align:left;justify-content:flex-start;padding:7px 10px;gap:12px;white-space:normal;border-width:2px;box-shadow:0 2px var(--pine)}
+#storyChoices button[aria-pressed=true]{background:#ffda58}
+#storyChoices img{background:#d4e7bf;width:52px;height:52px}
+#storyChoices button span{flex:1}
+#storyChoices strong{display:block;font:400 21px/1.12 Lilita,Impact,sans-serif}
+#storyChoices em{font:850 13px/1.25 var(--body);display:block;margin-top:3px}
+#storyChoices b{font-size:14px}
+#storyDetails{padding:15px 0 10px}
+#storyDetails p{font:750 15px/1.34 var(--body);margin:6px 0}
+#storyDetails strong{font-weight:1000}
+#storyAtlas footer{justify-content:flex-end;gap:9px;flex-wrap:wrap}
+#storyAtlas footer button{padding:10px 15px;font-size:15px;scroll-margin-bottom:14px}
+#storyAtlas [data-story]{-webkit-tap-highlight-color:transparent}
+#storyAtlas #atlasHint{font-size:13px;color:#546d62;margin:7px 0 0}
+#atlasProgress b{background:#e5f1cf;border-radius:24px;padding:8px 14px}
+@media(max-width:900px){
+ #hud #topRight{max-width:44vw}
+ #hud #prompt{bottom:17vh}
+ #hud #toast{bottom:29vh}
+ #townPanel{bottom:12px;left:10px}
+ #stories canvas{width:100px;height:100px}
+ #storyAtlas{padding:16px}
+ #atlasBody{gap:13px;grid-template-columns:4fr 5fr}
+ #atlasScene>button{width:43px;height:43px}
+ #atlasScene>button span{font-size:11px}
+}
+@media(pointer:coarse),(max-width:650px),(max-height:570px){
+ #townPanel{align-items:flex-end;left:auto;right:12px;bottom:17px;gap:4px}
+ #townPanel #stories{border-radius:15px;font-size:14px;padding:9px 11px;border-width:2px}
+ #stories canvas{display:none}
+ #hud #actBtn,#actBtn{bottom:115px;right:19px}
+ #hud #prompt{bottom:19vh;max-width:53vw;font-size:11px;padding:8px}
+ #hud #dockBtn{min-height:28px;padding:4px 8px}
+ #hud #mcObj{font-size:11px}
+ #hud #mcPhase{font-size:9px}
+}
+@media(max-width:650px){
+ #atlasBody{display:flex;flex-direction:column}
+ #atlasScene{min-height:183px}
+ #atlasScene [data-story="winter"]{margin-left:3px;margin-top:-50px}
+ #atlasScene [data-story="winter"][data-place="owl"]{margin-top:19px}
+ #atlasScene [data-story="winter"][data-place="owl"] span{bottom:auto;top:106%}
+ #atlasScene [data-place="kit"] span{right:0}
+ #storyAtlas #atlasProgress{gap:6px}
+ #storyAtlas #atlasTitle{font-size:23px}
+ #storyAtlas #atlasClose{height:36px;width:36px}
+ #storyAtlas>header{margin-bottom:10px}
+ #atlasProgress b{display:none}
+ #storyChoices{gap:6px}
+ #storyChoices img{width:36px;height:36px}
+ #storyChoices button{padding:6px 8px}
+ #storyChoices strong{font-size:17px}
+ #storyChoices em{font-size:11px}
+ #storyDetails{padding:10px 0 5px}
+ #storyDetails p{font-size:14px}
+ #storyAtlas footer{justify-content:stretch}
+ #storyAtlas footer button{flex:1;font-size:14px}
+ #atlasScene #atlasKey{font-size:10px;bottom:6px;left:6px}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #hud #missionCard{max-width:35vw;max-height:47vh;overflow:auto;pointer-events:auto}
+ #hud #prompt{max-width:44vw;bottom:7vh}
+ #hud #toast{bottom:25vh}
+ #hud #driveStatus .chip{padding:4px}
+ #hud #driveControls{max-width:none}
+}
+</style>
+<div id="townPanel" class="yard hidden">
+  <button id="trailInfo" class="hidden" title="View tracked story"><img alt=""><span><small></small><b></b><i></i><span></span></span></button>
+  <button id="stories" title="Town stories (J)">
+    <canvas id="radar" width="300" height="300" aria-hidden="true"></canvas>
+    <span><svg viewBox="0 0 24 24"><path d="M2 5q6-2 10 1 4-3 10-1v15q-6-2-10 1-4-3-10-1zM12 6v15"/></svg>Stories</span>
+  </button>
+</div>
+<button id="dockBtn" class="iconbtn" title="Return to your dock in Maple Hollow"><svg viewBox="0 0 14 20"><path d="M7 0h6L8 8h6L3 20l3-9H0z"/></svg><span>Return to dock</span></button>
+<dialog id="storyAtlas" class="yard modal" aria-labelledby="atlasTitle">
+  <header>
+    <div><small>Maple Hollow</small><h2 id="atlasTitle">Town stories</h2></div>
+    <div id="atlasProgress"><b></b><button class="round" id="atlasClose" aria-label="Close map">×</button></div>
+  </header>
+  <div id="atlasBody">
+    <div id="atlasScene">
+      <canvas id="storyMap" width="920" height="820" aria-hidden="true"></canvas>
+      <div id="atlasKey">▲ Pip &nbsp; · &nbsp; N ↑</div>
+    </div>
+    <section>
+      <div id="storyChoices"></div>
+      <div id="storyDetails"></div>
+      <footer><button id="trackStory">Track</button><button id="visitStory" class="gold">Visit</button></footer>
+      <p id="atlasHint" aria-live="polite"></p>
+    </section>
+  </div>
+</dialog>
+<style>
+body:has(#neighborDialog[open]) :is(#hud,#actBtn,#joy),body:has(#dlg:not(.hidden)) :is(#hud,#actBtn,#joy){visibility:hidden!important}
+#dlg{background:var(--warm);border:3px solid var(--pine);color:var(--pine);border-radius:24px;box-shadow:0 6px 0 #133831}
+#dlg #dlgName{font:400 25px/1.15 Lilita,Impact,sans-serif;text-transform:none;letter-spacing:0;color:var(--pine)}
+#dlg #dlgName span,#dlgHint{font:850 13px/1.22 Nunito,sans-serif;color:#537261;letter-spacing:0}
+#dlg #dlgText{font:750 17px/1.4 Nunito,sans-serif}
+#dlgAva{width:76px;height:76px;flex-basis:76px;border:3px solid white;box-shadow:0 0 0 2px #d6d8ab}
+#dlgHint .kbd{color:var(--pine);background:var(--banana)}
+@media(min-width:870px) and (min-aspect-ratio:114/100){
+ #neighborDialog[data-speaker]:not([data-speaker=""]){margin:auto 7vw auto auto;width:min(43vw,520px)}
+}
+@media(max-width:580px){
+ #dlgAva{width:48px;height:48px;flex-basis:48px}
+ #dlg #dlgName{font-size:21px}
+ #dlg #dlgName span{display:block;margin:4px 0}
+ #dlg #dlgText{font-size:15px}
+}
+</style>
+
+<style>
+body:has(#porchStory[open]) :is(#hud,#joy,#actBtn,#floatLayer){visibility:hidden!important}
+#porchSpeaker,#winterActions{display:flex;align-items:center;gap:13px}
+#porchSpeaker img{width:67px;height:67px;border-radius:50%;background:#ffe296;border:3px solid white;outline:2px solid #f7c13a}
+#porchSpeaker small{display:block;letter-spacing:.13em;text-transform:uppercase;font:1000 11px/1.28 var(--body);margin-bottom:4px;color:#4c7060}
+#porchSpeaker b,#porchStory h2{font:400 30px/1.07 Lilita,sans-serif;margin:0}
+#porchStory p{font:750 16px/1.38 var(--body);margin:14px 0}
+#winterActions button{font-size:16px;padding:10px 11px;white-space:normal}
+#porchStory{width:min(92vw,465px);padding:24px;overflow:auto;max-height:90dvh}
+#porchStory h2{margin:18px 0 8px}
+#porchSpeaker button{margin-left:auto;width:39px;height:39px}
+#winterActions{align-items:stretch;flex-direction:column}
+#tracing{background:#153d40;border:3px solid var(--pine);border-radius:18px;color:#fffbe6;overflow:hidden;margin:10px 0}
+#tracing svg{display:block;width:100%;height:auto;max-height:28vh;fill:none;stroke:#e0bd73;stroke-width:2.4;touch-action:none}
+#tracing .feather{fill:#426266;stroke:#ffe097;stroke-dasharray:5 4;cursor:pointer}
+#tracing .feather:focus-visible{stroke:white;stroke-width:4}
+#tracing .feather[aria-pressed=true]{stroke-dasharray:none;fill:#6ed4df}
+#tracing .feather:nth-last-of-type(2)[aria-pressed=true]{fill:#ffe5a0}
+#traceHint{display:block;text-align:center;padding:6px 7px 10px;font-size:14px;line-height:1.3}
+@media(max-width:460px),(max-height:550px){
+ #porchStory{padding:16px}
+ #porchSpeaker img{width:48px;height:48px}
+ #porchSpeaker b,#porchStory h2{font-size:23px}
+ #porchStory p{font-size:15px}
+}
+</style>
+<dialog class="yard modal" id="porchStory" aria-labelledby="winterTitle">
+ <header id="porchSpeaker"><img alt=""><div><small>Winter lights</small><b></b></div><button id="winterClose" class="round" aria-label="Leave conversation">×</button></header>
+ <h2 id="winterTitle"></h2><p id="winterText"></p>
+ <div id="tracing" hidden>
+  <svg viewBox="0 0 336 152" aria-label="Owl wing rubbing">
+   <path d="M19 25H58 M278 25H317 M18 127H93 M243 127H318" stroke-width="1"/>
+   <path d="M31 42v16m-8-8h16m254 50v14m-7-7h14m-49-78v11m-6-5h12" stroke="#f8d779"/>
+   <g fill="#ffe9ae">
+    <path d="M55 28L87 46 120 46 147 28 139 85 112 134 91 134 64 85Z"/>
+    <path d="M91 73L113 73 102 92Z" fill="#d48c29"/>
+    <circle cx="81" cy="67" r="14" fill="#fff"/><circle cx="122" cy="67" r="14" fill="#fff"/>
+    <circle cx="82" cy="67" r="7" fill="#113a39"/><circle cx="121" cy="67" r="7" fill="#113a39"/>
+   </g>
+   <path class="feather" tabindex="0" role="button" aria-label="Upper feather" d="M147 49Q207 20 304 48Q253 78 147 68Z"/>
+   <path class="feather" tabindex="0" role="button" aria-label="Middle feather" d="M147 73Q200 80 262 68L285 91Q219 113 142 89Z"/>
+   <path class="feather" tabindex="0" role="button" aria-label="Lower feather" d="M140 95L183 105 208 105 229 118 266 128Q192 146 130 112Z"/>
+  </svg>
+  <span id="traceHint" aria-live="polite"></span>
+ </div>
+ <div id="winterActions"></div>
+</dialog>
